@@ -1,5 +1,38 @@
+using Map;
 using UnityEngine;
 
 public class FishBase : MonoBehaviour {
+    private const float SlowdownDistance = 1f;
+    private const float ArrivalDistance = 0.02f;
+
+    protected float MoveSpeed => 2f;
+    protected float MoveRadius => 10f;
+
+    protected Vector3 SpawnPosition { get; set; }
+    protected Vector3 targetPosition = Vector3.back;
+
+    private void Update() {
+        if (targetPosition == Vector3.back) {
+            Vector2 offset = Random.insideUnitCircle * MoveRadius;
+            targetPosition = SpawnPosition + (Vector3)offset;
+            return;
+        }
+
+        float distance = Vector3.Distance(transform.localPosition, targetPosition);
+        if (distance <= ArrivalDistance) {
+            transform.localPosition = targetPosition;
+            targetPosition = Vector3.back;
+            return;
+        }
+
+        // 도착할 때쯤 느리게
+        float t = MoveSpeed * Time.deltaTime / Mathf.Max(distance, SlowdownDistance);
+        transform.localPosition = Vector3.Lerp(transform.localPosition, targetPosition, t);
+    }
     
+    public void Initialize(Vector3 localPosition) {
+        transform.localPosition = localPosition;
+        SpawnPosition = localPosition;
+        targetPosition = Vector3.back;
+    }
 }
