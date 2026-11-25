@@ -9,5 +9,7 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         await SaveManager.Instance.LoadAsync();
         
         await MapLoader.Instance.LoadMapAsync(SaveManager.Instance.SaveData.currentStage);
+
+        stageManager.SetStage(MapLoader.Instance.CurMap);
     }
 }

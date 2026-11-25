@@ -1,9 +1,13 @@
 using UnityEngine;
 
 namespace Fish {
-    public class FishInfo {
+    public static class FishInfo {
         public enum Species {
             Sardine, Mackerel, Tuna
+        }
+
+        public static string GetPrefabName(Species species) {
+            return species.ToString();
         }
     }
 }
