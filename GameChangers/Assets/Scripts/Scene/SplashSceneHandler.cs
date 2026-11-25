@@ -51,7 +51,7 @@ namespace Scene {
             // fake loading
             float fakeProgress = FakeLoadingProgress;
             while (fakeProgress < 1f) {
-                await UniTask.Delay(50);
+                await UniTask.Delay(20);
                 fakeProgress += 0.01f;
                 progressBar.SetValue(fakeProgress);
             }

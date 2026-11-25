@@ -13,7 +13,7 @@ namespace Map {
             public int count;
         }
 
-        public int levelNumber;
+        public int stageNumber;
         public FishInMap[] fishes;
     }
 }

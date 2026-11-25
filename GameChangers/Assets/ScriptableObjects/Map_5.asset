@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 78b654df219f43429342848e0e3f1fc6, type: 3}
   m_Name: Map_5
   m_EditorClassIdentifier: Assembly-CSharp::Map.MapInfo
-  levelNumber: 1
+  stageNumber: 5
   fishes:
   - species: 2
     count: 50
