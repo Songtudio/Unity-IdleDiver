@@ -7,6 +7,34 @@
       "dependencies": {},
       "hash": "7c0f199fe0d3fc528024488ccd671e6c7b27745b"
     },
+    "com.song.unity-popup": {
+      "version": "https://github.com/Songtudio/Module-Popup.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.cysharp.unitask": "2.5.10",
+        "com.unity.ugui": "2.0.0"
+      },
+      "hash": "dadd41abc14d0a1964c23bb1cf577731a2c58710"
+    },
+    "com.song.unity-resources": {
+      "version": "https://github.com/Songtudio/Module-Resources.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.song.unity-utilities": "0.1.0"
+      },
+      "hash": "d107a674d30730ec86341c8a7e24b1128f43aec0"
+    },
+    "com.song.unity-utilities": {
+      "version": "https://github.com/Songtudio/Module-Utilities.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.cysharp.unitask": "2.5.10"
+      },
+      "hash": "c3124313ffb619768be44cd78a1a8bb023ba9ffb"
+    },
     "com.unity.2d.animation": {
       "version": "13.0.6",
       "depth": 1,

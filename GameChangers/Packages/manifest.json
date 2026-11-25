@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "com.song.unity-popup": "https://github.com/Songtudio/Module-Popup.git",
+    "com.song.unity-resources": "https://github.com/Songtudio/Module-Resources.git",
+    "com.song.unity-utilities": "https://github.com/Songtudio/Module-Utilities.git",
     "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.10",
     "com.unity.addressables": "2.9.1",
     "com.unity.ai.navigation": "2.0.12",
