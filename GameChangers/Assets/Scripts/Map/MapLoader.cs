@@ -5,13 +5,12 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace Map {
     public class MapLoader {
-        private static MapLoader instance;
-        public static MapLoader Instance => instance;
+        public static MapLoader Instance { get; } = new MapLoader();
         
         public MapInfo CurMap { get; private set; }
 
         public async UniTask LoadMapAsync(int stageNumber) {
-            var handle = Addressables.LoadAssetAsync<MapInfo>($"Map_{stageNumber}");
+            var handle = Addressables.LoadAssetAsync<MapInfo>($"Assets/ScriptableObjects/Map_{stageNumber}.asset");
             var res = await handle.ToUniTask();
 
             if (handle.Status == AsyncOperationStatus.Succeeded) {

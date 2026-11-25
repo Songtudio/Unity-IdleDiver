@@ -1,9 +1,7 @@
 ﻿using Cysharp.Threading.Tasks;
-using Popup;
 using UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using Utility;
 
 namespace Scene {
     public class SplashSceneHandler : MonoBehaviour {
@@ -47,7 +45,7 @@ namespace Scene {
                 await UniTask.Yield();
             }
 
-            await GameManager.Instance.Initialize();
+            await GameManager.Instance.InitializeAsync();
             op.allowSceneActivation = true;
 
             // fake loading
@@ -59,11 +57,10 @@ namespace Scene {
             }
             await UniTask.WaitUntil(() => op.isDone);
 
-            PopupManager.Instance.CloseAll();
-
             // 다음 씬 Activate
             var loadedScene = SceneManager.GetSceneByName(MainSceneName);
             SceneManager.SetActiveScene(loadedScene);
+            loadingScreen.SetActive(false);
 
             // 기존 씬 Unload
             op = SceneManager.UnloadSceneAsync(currentScene);
@@ -72,8 +69,6 @@ namespace Scene {
             } else {
                 Debug.LogError($"SceneController.ChangeSceneAdditive::failed unload {currentScene.name}");
             }
-
-            loadingScreen.SetActive(false);
         }
     }
 }
