@@ -30,6 +30,8 @@ namespace Map {
 
         public bool isCleared => currentStage != null && stageFish.Count == 0;
 
+        public const int MaxStage = 5;
+
         public void SetStage(MapInfo curStage) {
             if (curStage == null) {
                 Debug.LogError("StageManager.SetStage::curStage is null");

@@ -5,6 +5,7 @@ using UnityEngine;
 public class GameManager : SingletonMonoBehaviour<GameManager> {
     [SerializeField] private StageManager stageManager;
     private PlayerFSM playerFsm;
+    private bool isProcessingClear;
 
     private void Start() {
         PlayerFSM.BreatheCompleted += OnBreatheCompleted;
@@ -20,6 +21,7 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         await MapLoader.Instance.LoadMapAsync(SaveManager.Instance.SaveData.currentStage);
 
         stageManager.SetStage(MapLoader.Instance.CurMap);
+        isProcessingClear = false;
     }
 
     public void InitializePlayer(PlayerFSM player) {
@@ -33,8 +35,19 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     }
 
     private void OnBreatheCompleted() {
-        if (stageManager.isCleared) {
-            stageManager.MoveToNextStage();
+        if (stageManager.isCleared && !isProcessingClear) {
+            isProcessingClear = true;
+            MoveToNextStage().Forget();
         }
+    }
+
+    private async UniTask MoveToNextStage() {
+        ++SaveManager.Instance.SaveData.currentStage;
+
+        await MapLoader.Instance.LoadMapAsync(SaveManager.Instance.SaveData.currentStage);
+
+        stageManager.SetStage(MapLoader.Instance.CurMap);
+
+        isProcessingClear = false;
     }
 }

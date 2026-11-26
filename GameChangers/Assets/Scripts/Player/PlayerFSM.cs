@@ -23,7 +23,7 @@ public class PlayerFSM : MonoBehaviour {
 
     private const float LowOxygen = 10f;
     private const float BreatheDuration = 1f;
-    private const float AttackCooldown = 0.5f;
+    private const float AttackCooldown = 1f;
 
     private void Start() {
         GameManager.Instance.InitializePlayer(this);
