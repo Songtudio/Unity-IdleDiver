@@ -1,4 +1,5 @@
 ﻿using Fish;
+using System.Collections.Generic;
 using UnityEngine;
 using Utility;
 
@@ -21,10 +22,13 @@ namespace Map {
         };
 
         private readonly Rect SpawnArea = new Rect(-SpawnAreaMaxX, -SpawnAreaMaxY, SpawnAreaWidth, SpawnAreaHeight);
-        private readonly GameObject[] oxygenTanks = new GameObject[OxygenTankPositions.Length];
-        private int remainFishCount = 0;
 
-        public bool isCleared => remainFishCount == 0;
+        private readonly Transform[] oxygenTanks = new Transform[OxygenTankPositions.Length];
+        private readonly Dictionary<FishBase, string> stageFish = new Dictionary<FishBase, string>();
+
+        private MapInfo currentStage;
+
+        public bool isCleared => currentStage != null && stageFish.Count == 0;
 
         public void SetStage(MapInfo curStage) {
             if (curStage == null) {
@@ -32,19 +36,15 @@ namespace Map {
                 return;
             }
 
-            remainFishCount = 0;
+            currentStage = curStage;
 
-            foreach (var tank in oxygenTanks) {
-                if (tank != null && tank.activeSelf) {
-                    ObjectPooling.Instance.TryAbandon(OxygenTankName, tank);
-                }
-            }
+            Release();
 
             for (int i = 0; i < OxygenTankPositions.Length; ++i) {
                 var tank = ObjectPooling.Instance.Get(OxygenTankName, mapRoot);
-                oxygenTanks[i] = tank;
                 if (tank != null) {
-                    tank.transform.localPosition = OxygenTankPositions[i];
+                    oxygenTanks[i] = tank.transform;
+                    oxygenTanks[i].localPosition = OxygenTankPositions[i];
                 }
             }
 
@@ -55,18 +55,61 @@ namespace Map {
                 for (int j = 0; j < fish.count; ++j) {
                     var obj = ObjectPooling.Instance.Get<FishBase>(prefabName, mapRoot);
                     if (obj != null) {
-                        ++remainFishCount;
-
                         obj.Initialize(new Vector3(
                             Random.Range(SpawnArea.xMin, SpawnArea.xMax),
                             Random.Range(SpawnArea.yMin, SpawnArea.yMax), 0));
+                        stageFish.Add(obj, prefabName);
                     }
                 }
             }
         }
+        
+        public void Release() {
+            foreach (var entry in stageFish) {
+                if (entry.Key != null && entry.Key.gameObject.activeSelf) {
+                    ObjectPooling.Instance.TryAbandon(entry.Value, entry.Key.gameObject);
+                }
+            }
+            stageFish.Clear();
 
-        public void CatchFish(int count) {
-            remainFishCount -= count;
+            for (int i = 0; i < oxygenTanks.Length; ++i) {
+                var tank = oxygenTanks[i];
+                oxygenTanks[i] = null;
+                if (tank != null && tank.gameObject.activeSelf) {
+                    ObjectPooling.Instance.TryAbandon(OxygenTankName, tank.gameObject);
+                }
+            }
+        }
+
+        public void MoveToNextStage() {
+            
+        }
+
+        public void CatchFish(FishBase fish) {
+            if (fish == null || !stageFish.Remove(fish, out string prefabName)) return;
+            if (fish.gameObject.activeSelf) {
+                ObjectPooling.Instance.TryAbandon(prefabName, fish.gameObject);
+            }
+        }
+
+        public FishBase FindNearestFish(Vector2 origin) => FindNearest(origin, stageFish.Keys);
+
+        public Transform FindNearestOxygenTank(Vector2 origin) => FindNearest(origin, oxygenTanks);
+
+        private static T FindNearest<T>(Vector2 origin, IEnumerable<T> targets) where T : Component {
+            T nearest = null;
+            float nearestDistance = float.PositiveInfinity;
+
+            foreach (var target in targets) {
+                if (target == null) continue;
+
+                float distance = ((Vector2)target.transform.position - origin).sqrMagnitude;
+                if (distance < nearestDistance) {
+                    nearest = target;
+                    nearestDistance = distance;
+                }
+            }
+            return nearest;
         }
     }
 }

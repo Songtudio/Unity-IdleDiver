@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2473308134391620210, guid: c8751b2a01296d540af9d7009959e22d, type: 3}
       propertyPath: m_Name
-      value: FishBase
+      value: Sardine
       objectReference: {fileID: 0}
     - target: {fileID: 5780139184521467086, guid: c8751b2a01296d540af9d7009959e22d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -55,5 +55,25 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2473308134391620210, guid: c8751b2a01296d540af9d7009959e22d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2697647087661982152}
   m_SourcePrefab: {fileID: 100100000, guid: c8751b2a01296d540af9d7009959e22d, type: 3}
+--- !u!1 &6483006277031850217 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2473308134391620210, guid: c8751b2a01296d540af9d7009959e22d, type: 3}
+  m_PrefabInstance: {fileID: 8911136541571764891}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2697647087661982152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6483006277031850217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3297124bd427932478b29d857f5f285c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sardine

@@ -11,7 +11,11 @@ public abstract class FishBase : MonoBehaviour {
     protected Vector3 SpawnPosition { get; set; }
     protected Vector3 targetPosition = Vector3.back;
 
+    public bool IsMovementPaused { get; set; }
+
     private void Update() {
+        if (IsMovementPaused) return;
+
         if (targetPosition == Vector3.back) {
             Vector2 offset = Random.insideUnitCircle * MoveRadius;
             targetPosition = SpawnPosition + (Vector3)offset;
@@ -31,6 +35,7 @@ public abstract class FishBase : MonoBehaviour {
     }
     
     public void Initialize(Vector3 localPosition) {
+        IsMovementPaused = false;
         transform.localPosition = localPosition;
         SpawnPosition = localPosition;
         targetPosition = Vector3.back;
