@@ -5,7 +5,7 @@ namespace Player {
     public class PlayerStatus {
         public static PlayerStatus Instance { get; } = new PlayerStatus();
 
-        private List<Weapon.Weapon> equipments = new List<Weapon.Weapon>();
+        private List<Weapon.WeaponBase> equipments = new List<Weapon.WeaponBase>();
         
         private const float MaxOxygen = 100f;
         private const float OxygenDecreaseTime = 1f;
