@@ -1,3 +1,4 @@
+using Player;
 using UnityEngine;
 
 public class PlayerFSM : MonoBehaviour {
@@ -9,8 +10,16 @@ public class PlayerFSM : MonoBehaviour {
 
     private State curState = State.Move;
     private float moveSpeed = 5f;
+    private float attackReach = 5f;
+    private readonly PlayerStatus playerStatus = new PlayerStatus();
+
+    private void Start() {
+        Initialize();
+    }
 
     private void Update() {
+        playerStatus.Update();
+
         switch (curState) {
             case State.Move:
                 break;
@@ -22,6 +31,10 @@ public class PlayerFSM : MonoBehaviour {
                 Debug.LogError("PlayerFSM.Update::Not implemented state");
                 break;
         }
+    }
+
+    public void Initialize() {
+        playerStatus.Initialize();
     }
 
     private void HandleMoveState() {

@@ -1,7 +1,7 @@
 using Map;
 using UnityEngine;
 
-public class FishBase : MonoBehaviour {
+public abstract class FishBase : MonoBehaviour {
     private const float SlowdownDistance = 1f;
     private const float ArrivalDistance = 0.02f;
 
