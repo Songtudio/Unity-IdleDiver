@@ -16,7 +16,8 @@ namespace Player {
         public float Oxygen { get; set; }
         public float OxygenDecreasement { get; set; }
         public float MoveSpeed { get; set; } = 5f;
-        public float AttackReach { get; set; } = 5f;
+        public int AttackPower { get; set; } = 1;
+        public float AttackReach { get; set; } = 2f;
 
         public void Initialize() {
             Oxygen = MaxOxygen;

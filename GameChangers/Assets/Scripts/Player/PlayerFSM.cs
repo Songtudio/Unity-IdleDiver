@@ -17,11 +17,13 @@ public class PlayerFSM : MonoBehaviour {
     private Transform oxygenTank;
     private float breatheTime;
     private float oxygenAtArrival;
+    private float nextAttackTime;
     private State curState = State.Move;
     private bool isInitialized = false;
 
     private const float LowOxygen = 10f;
     private const float BreatheDuration = 1f;
+    private const float AttackCooldown = 0.5f;
 
     private void Start() {
         GameManager.Instance.InitializePlayer(this);
@@ -59,6 +61,7 @@ public class PlayerFSM : MonoBehaviour {
         curState = State.Move;
         oxygenTank = null;
         breatheTime = 0f;
+        nextAttackTime = 0f;
         isInitialized = true;
     }
 
@@ -81,11 +84,23 @@ public class PlayerFSM : MonoBehaviour {
     }
     
     private void HandleAttackState() {
-        if (targetFish != null && targetFish.isActiveAndEnabled &&
-            Vector2.Distance(transform.position, targetFish.transform.position) <= PlayerStatus.Instance.AttackReach) return;
+        if (targetFish == null || !targetFish.isActiveAndEnabled ||
+            Vector2.Distance(transform.position, targetFish.transform.position) > PlayerStatus.Instance.AttackReach) {
+            ReleaseFish();
+            curState = State.Move;
+            return;
+        }
 
-        ReleaseFish();
-        curState = State.Move;
+        if (Time.time < nextAttackTime) return;
+
+        nextAttackTime = Time.time + AttackCooldown;
+
+        targetFish.TakeDamage(PlayerStatus.Instance.AttackPower);
+        if (targetFish.Health <= 0) {
+            stageManager.CatchFish(targetFish);
+            targetFish = null;
+            curState = State.Move;
+        }
     }
     
     private void HandleBreatheState() {
