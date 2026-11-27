@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -55,7 +55,7 @@ namespace Scene {
                 fakeProgress += 0.01f;
                 progressBar.SetValue(fakeProgress);
             }
-            await UniTask.WaitUntil(() => op.isDone);
+            await op.ToUniTask();
 
             // 다음 씬 Activate
             var loadedScene = SceneManager.GetSceneByName(MainSceneName);
@@ -64,7 +64,7 @@ namespace Scene {
             // 기존 씬 Unload
             op = SceneManager.UnloadSceneAsync(currentScene);
             if (op != null) {
-                await UniTask.WaitUntil(() => op.isDone);
+                await op.ToUniTask();
             } else {
                 Debug.LogError($"SceneController.ChangeSceneAdditive::failed unload {currentScene.name}");
             }

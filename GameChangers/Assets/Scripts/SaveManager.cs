@@ -24,7 +24,7 @@ public class SaveManager {
 
     public async UniTask LoadAsync() {
         if (File.Exists(SaveFilePath)) {
-            string json = await File.ReadAllTextAsync(SaveFilePath);
+            string json = await File.ReadAllTextAsync(SaveFilePath).AsUniTask();
             SaveData = JsonUtility.FromJson<PlayerSaveData>(json);
         }
         WeaponManager.Instance.Restore(SaveData.equipment);
@@ -35,6 +35,6 @@ public class SaveManager {
         SaveData.equipment = WeaponManager.Instance.Capture();
         Directory.CreateDirectory(Application.persistentDataPath);
         string json = JsonUtility.ToJson(SaveData);
-        await File.WriteAllTextAsync(SaveFilePath, json);
+        await File.WriteAllTextAsync(SaveFilePath, json).AsUniTask();
     }
 }
