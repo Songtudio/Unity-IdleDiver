@@ -71,10 +71,11 @@ public class WeaponManager {
             return false;
         }
 
-        if (SaveManager.Instance.Coins < weapon.UpgradeCost) return false;
+        long cost = weapon.UpgradeCost;
+        if (SaveManager.Instance.Coins < cost) return false;
 
         weapon.Upgrade();
-        SaveManager.Instance.Coins -= weapon.UpgradeCost;
+        SaveManager.Instance.Coins -= cost;
         return true;
     }
 
