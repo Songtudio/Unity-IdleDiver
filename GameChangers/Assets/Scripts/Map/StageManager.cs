@@ -1,8 +1,11 @@
 using Action = System.Action;
 using Fish;
+using Player;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Utility;
+using Weapon;
 
 namespace Map {
     public class StageManager : MonoBehaviour {
@@ -26,8 +29,12 @@ namespace Map {
 
         private readonly Transform[] oxygenTanks = new Transform[OxygenTankPositions.Length];
         private readonly Dictionary<FishBase, string> stageFish = new Dictionary<FishBase, string>();
+        private readonly List<FishBase> fishInRange = new List<FishBase>();
 
         private MapInfo currentStage;
+        private FishData fishData;
+        private Coroutine vortex;
+        private WeaponEffect vortexEffect;
 
         public event Action OnChanged;
         public int StageNumber => currentStage != null ? currentStage.stageNumber : 0;
@@ -36,6 +43,10 @@ namespace Map {
         public bool isCleared => currentStage != null && stageFish.Count == 0;
 
         public const int MaxStage = 5;
+
+        private void Awake() {
+            fishData = Resources.Load<FishData>("FishData");
+        }
 
         public void SetStage(MapInfo curStage) {
             if (curStage == null) {
@@ -62,9 +73,15 @@ namespace Map {
                 for (int j = 0; j < fish.count; ++j) {
                     var obj = ObjectPooling.Instance.Get<FishBase>(prefabName, mapRoot);
                     if (obj != null) {
-                        obj.Initialize(new Vector3(
+                        FishData.Info stats = obj.GetBaseStats(fishData);
+                        int health = Mathf.RoundToInt(stats.health * curStage.healthMultiplier);
+                        int reward = Mathf.RoundToInt(stats.reward * curStage.rewardMultiplier);
+                        float moveSpeed = Mathf.Min(stats.moveSpeed * curStage.moveSpeedMultiplier, PlayerStatus.Instance.MoveSpeed);
+                        float moveRadius = stats.moveRadius * curStage.moveRadiusMultiplier;
+                        var position = new Vector3(
                             Random.Range(SpawnArea.xMin, SpawnArea.xMax),
-                            Random.Range(SpawnArea.yMin, SpawnArea.yMax), 0), fish.health, fish.reward);
+                            Random.Range(SpawnArea.yMin, SpawnArea.yMax), 0);
+                        obj.Initialize(position, health, reward, moveSpeed, moveRadius);
                         stageFish.Add(obj, prefabName);
                     }
                 }
@@ -73,6 +90,11 @@ namespace Map {
         }
         
         public void Release() {
+            if (vortex != null) {
+                StopCoroutine(vortex);
+                FinishVortex();
+            }
+
             foreach (var entry in stageFish) {
                 if (entry.Key != null && entry.Key.gameObject.activeSelf) {
                     ObjectPooling.Instance.TryAbandon(entry.Value, entry.Key.gameObject);
@@ -92,6 +114,65 @@ namespace Map {
 
         public void MoveToNextStage() {
             
+        }
+
+        public void DamageFish(FishBase fish, int damage) {
+            fish.TakeDamage(damage);
+            if (fish.Health <= 0) CatchFish(fish);
+        }
+
+        public void DamageFishInRange(Vector2 center, float radius, int damage, float stunDuration = 0) {
+            FindFishInRange(center, radius);
+            foreach (var fish in fishInRange) {
+                if (stunDuration > 0) fish.Stun(stunDuration);
+                DamageFish(fish, damage);
+            }
+        }
+
+        public void StartVortex(Vector2 center, WeaponData.Info data, int damage) {
+            if (vortex != null || data.tickInterval <= 0 || data.duration < data.tickInterval) return;
+            vortexEffect = WeaponEffect.Play("VortexCannonEffect", center, data.radius);
+            vortex = StartCoroutine(RunVortex(center, data, damage));
+        }
+
+        private IEnumerator RunVortex(Vector2 center, WeaponData.Info data, int damage) {
+            double startedAt = Time.timeAsDouble;
+            double endsAt = startedAt + data.duration;
+            int tickCount = Mathf.FloorToInt(data.duration / data.tickInterval);
+            int nextTick = 1;
+            while (nextTick <= tickCount) {
+                double elapsed = Time.timeAsDouble - startedAt;
+                FindFishInRange(center, data.radius);
+                foreach (var fish in fishInRange) {
+                    fish.PullTowards(center, data.pullSpeed, endsAt);
+                }
+
+                while (nextTick <= tickCount && elapsed >= nextTick * (double)data.tickInterval) {
+                    foreach (var fish in fishInRange) {
+                        if (fish.Health > 0) DamageFish(fish, damage);
+                    }
+                    nextTick++;
+                }
+
+                if (nextTick <= tickCount) yield return null;
+            }
+            FinishVortex();
+        }
+
+        private void FinishVortex() {
+            if (vortexEffect != null) vortexEffect.ReturnToPool();
+            vortexEffect = null;
+            vortex = null;
+        }
+
+        private void FindFishInRange(Vector2 center, float radius) {
+            fishInRange.Clear();
+            float radiusSquared = radius * radius;
+            foreach (var fish in stageFish.Keys) {
+                if (((Vector2)fish.transform.position - center).sqrMagnitude <= radiusSquared) {
+                    fishInRange.Add(fish);
+                }
+            }
         }
 
         public void CatchFish(FishBase fish) {
