@@ -290,6 +290,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI.WeaponScrollView
   scrollRect: {fileID: 3658841182918091587}
   unlockCell: {fileID: 194438755650730220}
+  unlockButton: {fileID: 8788746418375088036}
   unlockCostText: {fileID: 6036487460378375751}
   unlockCost: 0
 --- !u!1 &3566624338752336055

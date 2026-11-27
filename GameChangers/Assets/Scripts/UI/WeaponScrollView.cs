@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
+using Popup;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,17 +10,21 @@ namespace UI {
     public class WeaponScrollView : MonoBehaviour {
         [SerializeField] private ScrollRect scrollRect;
         [SerializeField] private LayoutElement unlockCell;
+        [SerializeField] private Button unlockButton;
         [SerializeField] private TMP_Text unlockCostText;
         [SerializeField] private long unlockCost;
 
         private const string ItemPrefabName = "WeaponScrollItem";
         private readonly List<WeaponScrollItem> items = new List<WeaponScrollItem>();
+        private bool isClickUnlocked = false;
 
         private void OnEnable() {
+            unlockButton.onClick.AddListener(OnClickUnlock);
             Refresh();
         }
 
         private void OnDisable() {
+            unlockButton.onClick.RemoveListener(OnClickUnlock);
             ReleaseItems();
         }
 
@@ -46,6 +52,30 @@ namespace UI {
             LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
             scrollRect.StopMovement();
             scrollRect.verticalNormalizedPosition = 1f;
+            
+            if (WeaponManager.Instance.Equipments.Count == (int)WeaponManager.WeaponType.Count) {
+                unlockButton.interactable = false;
+                unlockCostText.text = "Max";
+            }
+        }
+
+        private void OnClickUnlock() {
+            if (isClickUnlocked) return;
+
+            isClickUnlocked = true;
+            UnlockAsync().Forget();
+        }
+
+        private async UniTask UnlockAsync() {
+            var result = await PopupManager.Instance.ShowAsync(nameof(ChoicePopup));
+
+            if (result is ChoicePopup.Result choice) {
+                WeaponManager.Instance.AddWeapon(choice.weapon);
+                Refresh();
+            } else {
+                Debug.LogError("WeaponScrollView.UnlockAsync::invalid result of Choicepoup");
+            }
+            isClickUnlocked = false;
         }
 
         public void SetUnlockCost(long cost) {

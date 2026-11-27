@@ -7,7 +7,7 @@ using Weapon;
 public class WeaponManager {
     public static WeaponManager Instance { get; } = new WeaponManager();
 
-    public enum WeaponType {Harpoon, FishingNet, VortexCannon, ElectricShocker}
+    public enum WeaponType {Harpoon, FishingNet, VortexCannon, ElectricShocker, Count}
 
     public List<WeaponBase> Equipments { get; } = new List<WeaponBase> {
         new Harpoon()
