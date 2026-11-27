@@ -9,12 +9,12 @@ namespace UI {
 
         public void Initialize() {
             progressBar.fillAmount = 0;
-            progressText.text = "Loading...";
+            if (progressText) progressText.text = "Loading...";
         }
 
         public void SetValue(float value) {
             progressBar.fillAmount = value;
-            progressText.text = $"{(int)(value * 100)}%";
+            if (progressText) progressText.text = $"{(int)(value * 100)}%";
         }
     }
 }
