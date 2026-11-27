@@ -1,11 +1,10 @@
-using Map;
 using UnityEngine;
 
 public abstract class FishBase : MonoBehaviour {
     private const float SlowdownDistance = 1f;
     private const float ArrivalDistance = 0.02f;
 
-    protected abstract int MaxHealth { get; }
+    public int Reward { get; private set; }
     protected float MoveSpeed => 2f;
     protected float MoveRadius => 10f;
 
@@ -40,8 +39,9 @@ public abstract class FishBase : MonoBehaviour {
         Health = Mathf.Max(0, Health - damage);
     }
 
-    public void Initialize(Vector3 localPosition) {
-        Health = MaxHealth;
+    public void Initialize(Vector3 localPosition, int health, int reward) {
+        Health = health;
+        Reward = reward;
         IsMovementPaused = false;
         transform.localPosition = localPosition;
         SpawnPosition = localPosition;

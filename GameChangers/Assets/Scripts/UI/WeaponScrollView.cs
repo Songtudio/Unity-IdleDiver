@@ -12,7 +12,6 @@ namespace UI {
         [SerializeField] private LayoutElement unlockCell;
         [SerializeField] private Button unlockButton;
         [SerializeField] private TMP_Text unlockCostText;
-        [SerializeField] private long unlockCost;
 
         private const string ItemPrefabName = "WeaponScrollItem";
         private readonly List<WeaponScrollItem> items = new List<WeaponScrollItem>();
@@ -20,11 +19,13 @@ namespace UI {
 
         private void OnEnable() {
             unlockButton.onClick.AddListener(OnClickUnlock);
+            SaveManager.Instance.CoinsChanged += RefreshUnlockCost;
             Refresh();
         }
 
         private void OnDisable() {
             unlockButton.onClick.RemoveListener(OnClickUnlock);
+            SaveManager.Instance.CoinsChanged -= RefreshUnlockCost;
             ReleaseItems();
         }
 
@@ -36,7 +37,6 @@ namespace UI {
                 if (item == null) continue;
 
                 item.Initialize(weapon);
-                item.transform.SetAsLastSibling();
                 items.Add(item);
             }
 
@@ -47,40 +47,47 @@ namespace UI {
                 unlockCell.flexibleHeight = itemLayout.flexibleHeight;
             }
             unlockCell.transform.SetAsLastSibling();
-            SetUnlockCost(unlockCost);
+            RefreshUnlockCost();
 
             LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
             scrollRect.StopMovement();
             scrollRect.verticalNormalizedPosition = 1f;
-            
-            if (WeaponManager.Instance.Equipments.Count == (int)WeaponManager.WeaponType.Count) {
-                unlockButton.interactable = false;
-                unlockCostText.text = "Max";
-            }
         }
 
         private void OnClickUnlock() {
-            if (isClickUnlocked) return;
+            if (isClickUnlocked 
+                || !WeaponManager.Instance.CanUnlock 
+                || SaveManager.Instance.Coins < WeaponManager.Instance.UnlockCost) return;
 
             isClickUnlocked = true;
             UnlockAsync().Forget();
         }
 
         private async UniTask UnlockAsync() {
-            var result = await PopupManager.Instance.ShowAsync(nameof(ChoicePopup));
+            RefreshUnlockCost();
 
+            var result = await PopupManager.Instance.ShowAsync(nameof(ChoicePopup));
             if (result is ChoicePopup.Result choice) {
-                WeaponManager.Instance.AddWeapon(choice.weapon);
-                Refresh();
+                var weaponManager = WeaponManager.Instance;
+                if (weaponManager.CanUnlock && SaveManager.Instance.Coins >= weaponManager.UnlockCost &&
+                    !weaponManager.HasWeapon(choice.weapon.Type)) {
+                    choice.weapon.Initialize(1, weaponManager.Equipments.Count);
+                    weaponManager.AddWeapon(choice.weapon);
+                    SaveManager.Instance.Coins -= weaponManager.UnlockCost;
+                    Refresh();
+                }
             } else {
                 Debug.LogError("WeaponScrollView.UnlockAsync::invalid result of Choicepoup");
             }
             isClickUnlocked = false;
+            RefreshUnlockCost();
         }
 
-        public void SetUnlockCost(long cost) {
-            unlockCost = cost;
-            unlockCostText.text = $"Cost {unlockCost:N0}";
+        private void RefreshUnlockCost() {
+            var weaponManager = WeaponManager.Instance;
+
+            unlockCostText.text = weaponManager.CanUnlock ? $"Cost {weaponManager.UnlockCost:N0}" : "Max";
+            unlockButton.interactable = weaponManager.CanUnlock && !isClickUnlocked && SaveManager.Instance.Coins >= weaponManager.UnlockCost;
         }
 
         private void ReleaseItems() {

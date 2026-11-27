@@ -14,7 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Map.MapInfo
   stageNumber: 4
   fishes:
+  - species: 0
+    count: 30
+    health: 75
+    reward: 40
   - species: 1
     count: 15
+    health: 150
+    reward: 64
   - species: 2
-    count: 35
+    count: 5
+    health: 300
+    reward: 120

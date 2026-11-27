@@ -1,16 +1,24 @@
+using System;
 using System.IO;
 using Cysharp.Threading.Tasks;
-using Map;
 using Player;
 using UnityEngine;
 
 public class SaveManager {
     public static SaveManager Instance { get; } = new SaveManager();
-    
+    public event Action CoinsChanged;
+
     public PlayerSaveData SaveData { get; private set; } = new PlayerSaveData {
-        version = 1,
         currentStage = 1
     };
+
+    public long Coins {
+        get => SaveData.coins;
+        set {
+            SaveData.coins = value;
+            CoinsChanged?.Invoke();
+        }
+    }
 
     private static string SaveFilePath => Path.Combine(Application.persistentDataPath, "save.json");
 
@@ -19,9 +27,12 @@ public class SaveManager {
             string json = await File.ReadAllTextAsync(SaveFilePath);
             SaveData = JsonUtility.FromJson<PlayerSaveData>(json);
         }
+        WeaponManager.Instance.Restore(SaveData.equipment);
+        CoinsChanged?.Invoke();
     }
 
     public async UniTask SaveAsync() {
+        SaveData.equipment = WeaponManager.Instance.Capture();
         Directory.CreateDirectory(Application.persistentDataPath);
         string json = JsonUtility.ToJson(SaveData);
         await File.WriteAllTextAsync(SaveFilePath, json);

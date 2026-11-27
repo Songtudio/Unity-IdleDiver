@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Popup;
 using UnityEngine;
 using Weapon;
@@ -15,7 +14,7 @@ public class ChoicePopup : PopupHandler {
         base.SetData(param, sortingOrder);
 
         var candidates = new List<WeaponBase> { new FishingNet(), new VortexCannon(), new ElectricShocker() };
-        candidates.RemoveAll(weapon => WeaponManager.Instance.Equipments.Any(owned => owned.Type == weapon.Type));
+        candidates.RemoveAll(weapon => WeaponManager.Instance.HasWeapon(weapon.Type));
         if (candidates.Count == 0) {
             Debug.LogError("ChoicePopup.SetData::there is no weapon to choice");
             RequestPopupClosing();

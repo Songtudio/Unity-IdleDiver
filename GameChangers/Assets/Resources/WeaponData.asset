@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d8258b4c51fa34448e000680802fb96, type: 3}
+  m_Name: WeaponData
+  m_EditorClassIdentifier: Assembly-CSharp::Weapon.WeaponData
+  weapons:
+  - type: 0
+    displayName: Harpoon
+    spriteName: WeaponIcons/Placeholder
+    initialDamage: 10
+    damagePerLevel: 3
+    cooldown: 1
+    effect: 0
+    radius: 0
+    duration: 0
+    tickInterval: 0
+  - type: 1
+    displayName: Fishing Net
+    spriteName: WeaponIcons/Placeholder
+    initialDamage: 30
+    damagePerLevel: 9
+    cooldown: 10
+    effect: 1
+    radius: 0
+    duration: 0
+    tickInterval: 0
+  - type: 3
+    displayName: Electric Shocker
+    spriteName: WeaponIcons/Placeholder
+    initialDamage: 60
+    damagePerLevel: 18
+    cooldown: 10
+    effect: 1
+    radius: 0
+    duration: 0
+    tickInterval: 0
+  - type: 2
+    displayName: Vortex Cannon
+    spriteName: WeaponIcons/Placeholder
+    initialDamage: 10
+    damagePerLevel: 3
+    cooldown: 30
+    effect: 2
+    radius: 0
+    duration: 0
+    tickInterval: 0

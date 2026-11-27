@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class GameManager : SingletonMonoBehaviour<GameManager> {
     [SerializeField] private StageManager stageManager;
+    public StageManager CurrentStageManager => stageManager;
     private PlayerFSM playerFsm;
     private bool isProcessingClear;
 
@@ -16,6 +17,8 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     }
 
     public async UniTask InitializeAsync() {
+        WeaponManager.Instance.Initialize();
+
         await SaveManager.Instance.LoadAsync();
         
         await MapLoader.Instance.LoadMapAsync(SaveManager.Instance.SaveData.currentStage);

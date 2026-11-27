@@ -23,8 +23,8 @@ namespace UI {
             progressBar.Initialize();
 
             upgradeBtn.onClick.AddListener(()=>WeaponManager.Instance.UpgradeWeapon(weapon.Type));
-            upgradeBtn.onClick.AddListener(Refresh);
 
+            SaveManager.Instance.CoinsChanged += Refresh;
             Refresh();
         }
 
@@ -32,10 +32,12 @@ namespace UI {
             weaponName.text = Weapon.DisplayName;
             details.text = $"Damage {Weapon.AttackDamage}";
             level.text = $"Lv. {Weapon.Level}";
-            cost.text = "";
+            cost.text = Weapon.UpgradeCost.ToString("N0");
+            upgradeBtn.interactable = SaveManager.Instance.Coins >= Weapon.UpgradeCost;
         }
 
         public void Release() {
+            SaveManager.Instance.CoinsChanged -= Refresh;
             upgradeBtn.onClick.RemoveAllListeners();
         }
     }

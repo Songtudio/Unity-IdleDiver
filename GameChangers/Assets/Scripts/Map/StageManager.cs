@@ -1,4 +1,5 @@
-﻿using Fish;
+using Action = System.Action;
+using Fish;
 using System.Collections.Generic;
 using UnityEngine;
 using Utility;
@@ -27,6 +28,10 @@ namespace Map {
         private readonly Dictionary<FishBase, string> stageFish = new Dictionary<FishBase, string>();
 
         private MapInfo currentStage;
+
+        public event Action OnChanged;
+        public int StageNumber => currentStage != null ? currentStage.stageNumber : 0;
+        public int RemainingFishCount => stageFish.Count;
 
         public bool isCleared => currentStage != null && stageFish.Count == 0;
 
@@ -59,11 +64,12 @@ namespace Map {
                     if (obj != null) {
                         obj.Initialize(new Vector3(
                             Random.Range(SpawnArea.xMin, SpawnArea.xMax),
-                            Random.Range(SpawnArea.yMin, SpawnArea.yMax), 0));
+                            Random.Range(SpawnArea.yMin, SpawnArea.yMax), 0), fish.health, fish.reward);
                         stageFish.Add(obj, prefabName);
                     }
                 }
             }
+            OnChanged?.Invoke();
         }
         
         public void Release() {
@@ -81,6 +87,7 @@ namespace Map {
                     ObjectPooling.Instance.TryAbandon(OxygenTankName, tank.gameObject);
                 }
             }
+            OnChanged?.Invoke();
         }
 
         public void MoveToNextStage() {
@@ -88,10 +95,12 @@ namespace Map {
         }
 
         public void CatchFish(FishBase fish) {
-            if (fish == null || !stageFish.Remove(fish, out string prefabName)) return;
-            if (fish.gameObject.activeSelf) {
-                ObjectPooling.Instance.TryAbandon(prefabName, fish.gameObject);
-            }
+            if (fish == null || fish.Health > 0 || !stageFish.Remove(fish, out string prefabName)) return;
+
+            SaveManager.Instance.Coins += fish.Reward;
+
+            ObjectPooling.Instance.TryAbandon(prefabName, fish.gameObject);
+            OnChanged?.Invoke();
         }
 
         public FishBase FindNearestFish(Vector2 origin) => FindNearest(origin, stageFish.Keys);

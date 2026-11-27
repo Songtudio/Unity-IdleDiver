@@ -15,4 +15,14 @@ MonoBehaviour:
   stageNumber: 1
   fishes:
   - species: 0
-    count: 50
+    count: 30
+    health: 10
+    reward: 5
+  - species: 1
+    count: 15
+    health: 20
+    reward: 8
+  - species: 2
+    count: 5
+    health: 40
+    reward: 15
