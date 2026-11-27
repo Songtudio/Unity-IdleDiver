@@ -60,7 +60,6 @@ namespace Scene {
             // 다음 씬 Activate
             var loadedScene = SceneManager.GetSceneByName(MainSceneName);
             SceneManager.SetActiveScene(loadedScene);
-            loadingScreen.SetActive(false);
 
             // 기존 씬 Unload
             op = SceneManager.UnloadSceneAsync(currentScene);
