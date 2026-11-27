@@ -52,6 +52,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6841979856516673642, guid: c8751b2a01296d540af9d7009959e22d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 2180a805546a3a0409acbd7e181ffc6a, type: 3}
+    - target: {fileID: 8841684054851011313, guid: c8751b2a01296d540af9d7009959e22d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.4965441
+      objectReference: {fileID: 0}
+    - target: {fileID: 8841684054851011313, guid: c8751b2a01296d540af9d7009959e22d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.4965441
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -75,5 +87,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0ef71ceadee19c84dabf9125b015eb28, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Mackerel

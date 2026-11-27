@@ -15,7 +15,7 @@ MonoBehaviour:
   weapons:
   - type: 0
     displayName: Harpoon
-    spriteName: WeaponIcons/Placeholder
+    spriteName: WeaponIcons/Harpoon
     effectPrefabName: 
     initialDamage: 10
     damagePerLevel: 3
@@ -26,7 +26,7 @@ MonoBehaviour:
     pullSpeed: 0
   - type: 1
     displayName: Fishing Net
-    spriteName: WeaponIcons/Placeholder
+    spriteName: WeaponIcons/FishingNet
     effectPrefabName: FishingNetEffect
     initialDamage: 30
     damagePerLevel: 9
@@ -37,7 +37,7 @@ MonoBehaviour:
     pullSpeed: 0
   - type: 3
     displayName: Electric Shocker
-    spriteName: WeaponIcons/Placeholder
+    spriteName: WeaponIcons/ElectricShocker
     effectPrefabName: ElectricShockerEffect
     initialDamage: 60
     damagePerLevel: 18
@@ -48,7 +48,7 @@ MonoBehaviour:
     pullSpeed: 0
   - type: 2
     displayName: Vortex Cannon
-    spriteName: WeaponIcons/Placeholder
+    spriteName: WeaponIcons/VortexCannon
     effectPrefabName: VortexCannonEffect
     initialDamage: 10
     damagePerLevel: 3
