@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Player {
     public class PlayerStatus {
         public static PlayerStatus Instance { get; } = new PlayerStatus();
         
-        private const float MaxOxygen = 100f;
+        public const float MaxOxygen = 100f;
         private const float OxygenDecreaseTime = 1f;
 
         private float oxygenElapsedTime;
