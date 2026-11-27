@@ -7,6 +7,7 @@ namespace Player {
         public int currentStage;
         public long coins;
         public int rebirthCount;
+        public int oxygenTankUpgrades;
         public List<EquipmentSaveData> equipment = new List<EquipmentSaveData>();
     }
 

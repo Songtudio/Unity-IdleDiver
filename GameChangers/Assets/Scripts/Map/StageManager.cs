@@ -1,8 +1,9 @@
 using Action = System.Action;
+using Cysharp.Threading.Tasks;
 using Fish;
 using Player;
-using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 using Utility;
 using Weapon;
@@ -33,7 +34,7 @@ namespace Map {
 
         private MapInfo currentStage;
         private FishData fishData;
-        private Coroutine vortex;
+        private CancellationTokenSource vortexCancellation;
         private WeaponEffect vortexEffect;
 
         public event Action OnChanged;
@@ -48,6 +49,10 @@ namespace Map {
             fishData = Resources.Load<FishData>("FishData");
         }
 
+        private void OnDisable() {
+            StopVortex();
+        }
+
         public void SetStage(MapInfo curStage) {
             if (curStage == null) {
                 Debug.LogError("StageManager.SetStage::curStage is null");
@@ -58,6 +63,7 @@ namespace Map {
 
             Release();
 
+            // 산소통 배치
             for (int i = 0; i < OxygenTankPositions.Length; ++i) {
                 var tank = ObjectPooling.Instance.Get(OxygenTankName, mapRoot);
                 if (tank != null) {
@@ -66,6 +72,7 @@ namespace Map {
                 }
             }
 
+            // 물고기 배치
             for (int i = 0; i < curStage.fishes.Length; ++i) {
                 var fish = curStage.fishes[i];
                 string prefabName = FishInfo.GetPrefabName(fish.species);
@@ -90,10 +97,7 @@ namespace Map {
         }
         
         public void Release() {
-            if (vortex != null) {
-                StopCoroutine(vortex);
-                FinishVortex();
-            }
+            StopVortex();
 
             foreach (var entry in stageFish) {
                 if (entry.Key != null && entry.Key.gameObject.activeSelf) {
@@ -118,56 +122,84 @@ namespace Map {
 
         public void DamageFish(FishBase fish, int damage) {
             fish.TakeDamage(damage);
-            if (fish.Health <= 0) CatchFish(fish);
+            if (fish.Health <= 0) {
+                CatchFish(fish);
+            }
         }
 
         public void DamageFishInRange(Vector2 center, float radius, int damage, float stunDuration = 0) {
             FindFishInRange(center, radius);
             foreach (var fish in fishInRange) {
-                if (stunDuration > 0) fish.Stun(stunDuration);
+                if (stunDuration > 0) {
+                    fish.Stun(stunDuration);
+                }
                 DamageFish(fish, damage);
             }
         }
 
         public void StartVortex(Vector2 center, WeaponData.Info data, int damage) {
-            if (vortex != null || data.tickInterval <= 0 || data.duration < data.tickInterval) return;
-            vortexEffect = WeaponEffect.Play("VortexCannonEffect", center, data.radius);
-            vortex = StartCoroutine(RunVortex(center, data, damage));
+            if (vortexCancellation != null || data.tickInterval <= 0 || data.duration < data.tickInterval) return;
+
+            vortexCancellation = new CancellationTokenSource();
+            vortexEffect = WeaponEffect.Play(data.effectPrefabName, center, data.radius);
+
+            RunVortexAsync(center, data, damage, vortexCancellation).Forget();
         }
 
-        private IEnumerator RunVortex(Vector2 center, WeaponData.Info data, int damage) {
+        private async UniTask RunVortexAsync(Vector2 center, WeaponData.Info data, int damage, CancellationTokenSource cancellation) {
+            var token = cancellation.Token;
             double startedAt = Time.timeAsDouble;
             double endsAt = startedAt + data.duration;
             int tickCount = Mathf.FloorToInt(data.duration / data.tickInterval);
             int nextTick = 1;
-            while (nextTick <= tickCount) {
-                double elapsed = Time.timeAsDouble - startedAt;
-                FindFishInRange(center, data.radius);
-                foreach (var fish in fishInRange) {
-                    fish.PullTowards(center, data.pullSpeed, endsAt);
-                }
 
-                while (nextTick <= tickCount && elapsed >= nextTick * (double)data.tickInterval) {
+            try {
+                while (nextTick <= tickCount && !token.IsCancellationRequested) {
+                    double elapsed = Time.timeAsDouble - startedAt;
+
+                    FindFishInRange(center, data.radius);
                     foreach (var fish in fishInRange) {
-                        if (fish.Health > 0) DamageFish(fish, damage);
+                        fish.PullTowards(center, data.pullSpeed, endsAt);
                     }
-                    nextTick++;
-                }
 
-                if (nextTick <= tickCount) yield return null;
+                    while (nextTick <= tickCount && elapsed >= nextTick * (double)data.tickInterval) {
+                        foreach (var fish in fishInRange) {
+                            if (token.IsCancellationRequested) return;
+
+                            if (fish.Health > 0) {
+                                DamageFish(fish, damage);
+                            }
+                        }
+                        nextTick++;
+                    }
+
+                    if (nextTick > tickCount) break;
+
+                    await UniTask.NextFrame(PlayerLoopTiming.LastUpdate, token);
+                }
+            } finally {
+                if (vortexCancellation == cancellation) FinishVortex();
+                cancellation.Dispose();
             }
+        }
+
+        private void StopVortex() {
+            if (vortexCancellation == null) return;
+
+            vortexCancellation.Cancel();
             FinishVortex();
         }
 
         private void FinishVortex() {
+            vortexCancellation = null;
             if (vortexEffect != null) vortexEffect.ReturnToPool();
             vortexEffect = null;
-            vortex = null;
         }
 
         private void FindFishInRange(Vector2 center, float radius) {
-            fishInRange.Clear();
             float radiusSquared = radius * radius;
+
+            fishInRange.Clear();
             foreach (var fish in stageFish.Keys) {
                 if (((Vector2)fish.transform.position - center).sqrMagnitude <= radiusSquared) {
                     fishInRange.Add(fish);

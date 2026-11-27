@@ -1,3 +1,4 @@
+using Map;
 using UnityEngine;
 
 namespace Weapon {
@@ -16,11 +17,16 @@ namespace Weapon {
 
         private double nextAttackTime;
 
-        public void TryAttack(FishBase target) {
-            if (Time.timeAsDouble < nextAttackTime || target.Health <= 0) return;
-            nextAttackTime = Time.timeAsDouble + CooldownTime;
-            target.TakeDamage(AttackDamage);
+        public void TryAttack(StageManager stage, FishBase target, Vector2 playerPosition, Vector2 targetPosition) {
+            double now = Time.timeAsDouble;
+            if (now < nextAttackTime) return;
+
+            if (Attack(stage, target, playerPosition, targetPosition)) {
+                nextAttackTime = now + CooldownTime;
+            }
         }
+
+        protected abstract bool Attack(StageManager stage, FishBase target, Vector2 playerPosition, Vector2 targetPosition);
 
         internal void Initialize(int level, int unlockOrder) {
             Level = Mathf.Max(1, level);

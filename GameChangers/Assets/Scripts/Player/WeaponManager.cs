@@ -103,6 +103,10 @@ public class WeaponManager {
             weapon.Initialize(saved.upgradeLevel, order);
             Equipments.Add(weapon);
         }
+
+        if (Equipments.Count == 0) {
+            Equipments.Add(new Harpoon());
+        }
         Equipments.Sort((left, right) => left.UnlockOrder.CompareTo(right.UnlockOrder));
     }
 

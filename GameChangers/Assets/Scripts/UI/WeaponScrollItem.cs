@@ -1,5 +1,7 @@
+using Player;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 using Utility;
 using Weapon;
@@ -16,24 +18,46 @@ namespace UI {
 
         public WeaponBase Weapon { get; private set; }
 
-        public void Initialize(WeaponBase weapon) {
+        public void InitializeWeapon(WeaponBase weapon) {
             Weapon = weapon;
             icon.sprite = SpriteCacheHelper.Get(weapon.SpriteName);
+            InitializeInternal(() => WeaponManager.Instance.UpgradeWeapon(weapon.Type));
+        }
+
+        public void InitializeOxygenTank() {
+            Weapon = null;
+            icon.sprite = SpriteCacheHelper.Get("WeaponIcons/OxygenTank");
+            InitializeInternal(PlayerStatus.Instance.UpgradeOxygenTank);
+        }
+
+        private void InitializeInternal(UnityAction upgrade) {
             transform.localScale = Vector3.one;
             progressBar.Initialize();
 
-            upgradeBtn.onClick.AddListener(()=>WeaponManager.Instance.UpgradeWeapon(weapon.Type));
+            upgradeBtn.onClick.AddListener(upgrade);
 
             SaveManager.Instance.CoinsChanged += Refresh;
             Refresh();
         }
 
         public void Refresh() {
+            if (Weapon == null) {
+                var status = PlayerStatus.Instance;
+                weaponName.text = "Oxygen Tank";
+                details.text = $"Oxygen -{status.OxygenDecreasement:0.00}/s";
+                RefreshUpgradeItem(status.OxygenTankLevel, status.OxygenTankUpgradeCost, status.CanUpgradeOxygenTank);
+                return;
+            }
+
             weaponName.text = Weapon.DisplayName;
             details.text = $"Damage {Weapon.AttackDamage}";
-            level.text = $"Lv. {Weapon.Level}";
-            cost.text = Weapon.UpgradeCost.ToString("N0");
-            upgradeBtn.interactable = SaveManager.Instance.Coins >= Weapon.UpgradeCost;
+            RefreshUpgradeItem(Weapon.Level, Weapon.UpgradeCost);
+        }
+
+        private void RefreshUpgradeItem(int currentLevel, long price, bool canUpgrade = true) {
+            level.text = $"Lv. {currentLevel}";
+            cost.text = canUpgrade ? price.ToString("N0") : "Max";
+            upgradeBtn.interactable = canUpgrade && SaveManager.Instance.Coins >= price;
         }
 
         public void Release() {

@@ -32,12 +32,18 @@ namespace UI {
         public void Refresh() {
             ReleaseItems();
 
+            var oxygen = ObjectPooling.Instance.Get<WeaponScrollItem>(ItemPrefabName, scrollRect.content);
+            if (oxygen != null) {
+                items.Add(oxygen);
+            }
+            oxygen.InitializeOxygenTank();
+
             foreach (var weapon in WeaponManager.Instance.Equipments) {
                 var item = ObjectPooling.Instance.Get<WeaponScrollItem>(ItemPrefabName, scrollRect.content);
-                if (item == null) continue;
-
-                item.Initialize(weapon);
-                items.Add(item);
+                if (item != null) {
+                    items.Add(item);
+                }
+                item.InitializeWeapon(weapon);
             }
 
             if (items.Count > 0) {
@@ -69,11 +75,13 @@ namespace UI {
             var result = await PopupManager.Instance.ShowAsync(nameof(ChoicePopup));
             if (result is ChoicePopup.Result choice) {
                 var weaponManager = WeaponManager.Instance;
-                if (weaponManager.CanUnlock && SaveManager.Instance.Coins >= weaponManager.UnlockCost &&
+                long beforeCost = weaponManager.UnlockCost;
+
+                if (weaponManager.CanUnlock && SaveManager.Instance.Coins >= beforeCost &&
                     !weaponManager.HasWeapon(choice.weapon.Type)) {
                     choice.weapon.Initialize(1, weaponManager.Equipments.Count);
                     weaponManager.AddWeapon(choice.weapon);
-                    SaveManager.Instance.Coins -= weaponManager.UnlockCost;
+                    SaveManager.Instance.Coins -= beforeCost;
                     Refresh();
                 }
             } else {

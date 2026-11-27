@@ -88,12 +88,12 @@ public class PlayerFSM : MonoBehaviour {
             return;
         }
 
+        Vector2 targetPosition = targetFish.transform.position;
         foreach (var weapon in WeaponManager.Instance.Equipments) {
-            weapon.TryAttack(targetFish);
+            weapon.TryAttack(stageManager, targetFish, transform.position, targetPosition);
         }
 
         if (targetFish.Health <= 0) {
-            stageManager.CatchFish(targetFish);
             targetFish = null;
             curState = State.Move;
         }

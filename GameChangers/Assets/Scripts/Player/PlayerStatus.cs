@@ -7,12 +7,19 @@ namespace Player {
         
         public const float MaxOxygen = 100f;
         private const float OxygenDecreaseTime = 1f;
+        private const float BaseOxygenDecreasement = 2f;
+        private const float MinOxygenDecreasement = .8f;
+        private const int MaxOxygenTankLevel = 30;
 
         private float oxygenElapsedTime;
         private bool isInitialized = false;
 
         public float Oxygen { get; set; } = MaxOxygen;
-        public float OxygenDecreasement { get; set; } = 2f;
+        public int OxygenTankLevel => SaveManager.Instance.SaveData.oxygenTankUpgrades + 1;
+        public bool CanUpgradeOxygenTank => OxygenTankLevel < MaxOxygenTankLevel;
+        public long OxygenTankUpgradeCost => 5 + 2L * (OxygenTankLevel - 1);
+        public float OxygenDecreasement => Mathf.Lerp(BaseOxygenDecreasement, MinOxygenDecreasement,
+            (OxygenTankLevel - 1f) / (MaxOxygenTankLevel - 1));
         public float MoveSpeed { get; set; } = 5f;
         public float AttackReach { get; set; } = 2f;
 
@@ -20,6 +27,16 @@ namespace Player {
             Oxygen = MaxOxygen;
             oxygenElapsedTime = 0f;
             isInitialized = true;
+        }
+
+        public void UpgradeOxygenTank() {
+            if (!CanUpgradeOxygenTank) return;
+
+            long beforeCost = OxygenTankUpgradeCost;
+            if (SaveManager.Instance.Coins < beforeCost) return;
+
+            SaveManager.Instance.SaveData.oxygenTankUpgrades++;
+            SaveManager.Instance.Coins -= beforeCost;
         }
 
         public void Update() {
