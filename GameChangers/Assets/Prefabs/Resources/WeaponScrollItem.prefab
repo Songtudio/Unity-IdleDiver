@@ -1094,19 +1094,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1346394694706682022, guid: 928f5bd40cc229e4db7bfff2b9d0b869, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 160
+      value: -6
       objectReference: {fileID: 0}
     - target: {fileID: 1346394694706682022, guid: 928f5bd40cc229e4db7bfff2b9d0b869, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 16
+      value: -6
       objectReference: {fileID: 0}
     - target: {fileID: 3066110919429401600, guid: 928f5bd40cc229e4db7bfff2b9d0b869, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 180
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3066110919429401600, guid: 928f5bd40cc229e4db7bfff2b9d0b869, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 16
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3213054518552163280, guid: 928f5bd40cc229e4db7bfff2b9d0b869, type: 3}
       propertyPath: m_Name
