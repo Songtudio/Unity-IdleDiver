@@ -7,6 +7,13 @@
       "dependencies": {},
       "hash": "7c0f199fe0d3fc528024488ccd671e6c7b27745b"
     },
+    "com.song.unity-haptic": {
+      "version": "https://github.com/Songtudio/Module-Haptic.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "47eaa74d829c62292b664aba77214025cc6b6840"
+    },
     "com.song.unity-popup": {
       "version": "https://github.com/Songtudio/Module-Popup.git",
       "depth": 0,

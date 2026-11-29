@@ -1,9 +1,27 @@
 using Cysharp.Threading.Tasks;
+using Song.Haptic;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace Popup {
     public sealed class SettingPopup : PopupHandler {
+        [SerializeField] private Toggle hapticToggle;
+
         private const string ConfirmPrefab = "ResetDataConfirmPopup";
         private bool isConfirming;
+
+        private void OnEnable() {
+            hapticToggle.SetIsOnWithoutNotify(HapticHelper.Enabled);
+            hapticToggle.onValueChanged.AddListener(OnChangedHaptic);
+        }
+
+        private void OnDisable() {
+            hapticToggle.onValueChanged.RemoveListener(OnChangedHaptic);
+        }
+
+        private void OnChangedHaptic(bool isOn) {
+            HapticHelper.Enabled = isOn;
+        }
 
         protected override void OnClickOk() {
             ConfirmResetAsync().Forget();
