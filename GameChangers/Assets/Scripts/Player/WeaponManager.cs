@@ -119,4 +119,12 @@ public class WeaponManager {
             unlockOrder = weapon.UnlockOrder
         }).ToList();
     }
+
+    public float GetClosestAttackRange() {
+        float range = float.PositiveInfinity;
+        foreach (var weapon in Equipments) {
+            range = Mathf.Min(range, weapon.AttackRange);
+        }
+        return range;
+    }
 }

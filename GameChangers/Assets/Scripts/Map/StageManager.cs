@@ -1,9 +1,7 @@
 using Action = System.Action;
-using Cysharp.Threading.Tasks;
 using Fish;
 using Player;
 using System.Collections.Generic;
-using System.Threading;
 using UnityEngine;
 using Utility;
 using Weapon;
@@ -34,10 +32,10 @@ namespace Map {
 
         private MapInfo currentStage;
         private FishData fishData;
-        private CancellationTokenSource vortexCancellation;
-        private WeaponEffect vortexEffect;
 
         public event Action OnChanged;
+        public event System.Action<int> OnCleared;
+        public AttackManager attackManager { get; private set; }
         public int StageNumber => currentStage != null ? currentStage.stageNumber : 0;
         public int RemainingFishCount => stageFish.Count;
 
@@ -47,13 +45,14 @@ namespace Map {
 
         private void Awake() {
             fishData = Resources.Load<FishData>("FishData");
+            attackManager = new AttackManager(this, mapRoot);
         }
 
         private void OnDisable() {
-            StopVortex();
+            attackManager.StopAll();
         }
 
-        public void SetStage(MapInfo curStage) {
+        public void SetStage(MapInfo curStage, bool cleared = false) {
             if (curStage == null) {
                 Debug.LogError("StageManager.SetStage::curStage is null");
                 return;
@@ -72,6 +71,8 @@ namespace Map {
                 }
             }
 
+            if (cleared) return;
+
             // 물고기 배치
             for (int i = 0; i < curStage.fishes.Length; ++i) {
                 var fish = curStage.fishes[i];
@@ -88,6 +89,7 @@ namespace Map {
                         var position = new Vector3(
                             Random.Range(SpawnArea.xMin, SpawnArea.xMax),
                             Random.Range(SpawnArea.yMin, SpawnArea.yMax), 0);
+
                         obj.Initialize(position, health, reward, moveSpeed, moveRadius);
                         stageFish.Add(obj, prefabName);
                     }
@@ -97,7 +99,7 @@ namespace Map {
         }
         
         public void Release() {
-            StopVortex();
+            attackManager.StopAll();
 
             foreach (var entry in stageFish) {
                 if (entry.Key != null && entry.Key.gameObject.activeSelf) {
@@ -116,10 +118,6 @@ namespace Map {
             OnChanged?.Invoke();
         }
 
-        public void MoveToNextStage() {
-            
-        }
-
         public void DamageFish(FishBase fish, int damage) {
             fish.TakeDamage(damage);
             if (fish.Health <= 0) {
@@ -127,8 +125,38 @@ namespace Map {
             }
         }
 
+        /// <summary>
+        /// 작살이 이번 프레임 동안 지나가는 구간에서 가장 먼저 맞는 물고기 반환
+        /// </summary>
+        internal FishBase FindFirstFishOnSegment(Vector2 origin, Vector2 direction, float distance, HashSet<FishBase> excludedFish) {
+            FishBase nearest = null;
+            float nearestDistance = distance;
+
+            foreach (var fish in stageFish.Keys) {
+                if (excludedFish.Contains(fish)) continue;
+
+                var collider = fish.HitCollider;
+                Vector2 offset = (Vector2)collider.transform.TransformPoint(collider.offset) - origin;
+                Vector3 scale = collider.transform.lossyScale;
+                float radius = collider.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+                float along = Vector2.Dot(offset, direction);
+
+                float halfChordSquared = radius * radius - (offset - direction * along).sqrMagnitude;
+                if (halfChordSquared < 0f) continue;
+
+                float halfChord = Mathf.Sqrt(halfChordSquared);
+                float entryDistance = Mathf.Max(0f, along - halfChord);
+                if (along + halfChord < 0f || entryDistance > nearestDistance) continue;
+
+                nearest = fish;
+                nearestDistance = entryDistance;
+            }
+            return nearest;
+        }
+
         public void DamageFishInRange(Vector2 center, float radius, int damage, float stunDuration = 0) {
-            FindFishInRange(center, radius);
+            FindFishInRange(center, radius, fishInRange);
+
             foreach (var fish in fishInRange) {
                 if (stunDuration > 0) {
                     fish.Stun(stunDuration);
@@ -137,72 +165,13 @@ namespace Map {
             }
         }
 
-        public void StartVortex(Vector2 center, WeaponData.Info data, int damage) {
-            if (vortexCancellation != null || data.tickInterval <= 0 || data.duration < data.tickInterval) return;
-
-            vortexCancellation = new CancellationTokenSource();
-            vortexEffect = WeaponEffect.Play(data.effectPrefabName, center, data.radius);
-
-            RunVortexAsync(center, data, damage, vortexCancellation).Forget();
-        }
-
-        private async UniTask RunVortexAsync(Vector2 center, WeaponData.Info data, int damage, CancellationTokenSource cancellation) {
-            var token = cancellation.Token;
-            double startedAt = Time.timeAsDouble;
-            double endsAt = startedAt + data.duration;
-            int tickCount = Mathf.FloorToInt(data.duration / data.tickInterval);
-            int nextTick = 1;
-
-            try {
-                while (nextTick <= tickCount && !token.IsCancellationRequested) {
-                    double elapsed = Time.timeAsDouble - startedAt;
-
-                    FindFishInRange(center, data.radius);
-                    foreach (var fish in fishInRange) {
-                        fish.PullTowards(center, data.pullSpeed, endsAt);
-                    }
-
-                    while (nextTick <= tickCount && elapsed >= nextTick * (double)data.tickInterval) {
-                        foreach (var fish in fishInRange) {
-                            if (token.IsCancellationRequested) return;
-
-                            if (fish.Health > 0) {
-                                DamageFish(fish, damage);
-                            }
-                        }
-                        nextTick++;
-                    }
-
-                    if (nextTick > tickCount) break;
-
-                    await UniTask.NextFrame(PlayerLoopTiming.LastUpdate, token);
-                }
-            } finally {
-                if (vortexCancellation == cancellation) FinishVortex();
-                cancellation.Dispose();
-            }
-        }
-
-        private void StopVortex() {
-            if (vortexCancellation == null) return;
-
-            vortexCancellation.Cancel();
-            FinishVortex();
-        }
-
-        private void FinishVortex() {
-            vortexCancellation = null;
-            if (vortexEffect != null) vortexEffect.ReturnToPool();
-            vortexEffect = null;
-        }
-
-        private void FindFishInRange(Vector2 center, float radius) {
+        internal void FindFishInRange(Vector2 center, float radius, List<FishBase> results) {
             float radiusSquared = radius * radius;
 
-            fishInRange.Clear();
+            results.Clear();
             foreach (var fish in stageFish.Keys) {
                 if (((Vector2)fish.transform.position - center).sqrMagnitude <= radiusSquared) {
-                    fishInRange.Add(fish);
+                    results.Add(fish);
                 }
             }
         }
@@ -214,6 +183,10 @@ namespace Map {
 
             ObjectPooling.Instance.TryAbandon(prefabName, fish.gameObject);
             OnChanged?.Invoke();
+
+            if (isCleared) {
+                OnCleared?.Invoke(StageNumber);
+            }
         }
 
         public FishBase FindNearestFish(Vector2 origin) => FindNearest(origin, stageFish.Keys);
