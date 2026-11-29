@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using Fish;
 using UnityEngine;
 
 namespace Map {
-    [CreateAssetMenu(fileName = "MapInfo", menuName = "Scriptable Objects/MapInfo")]
+    [CreateAssetMenu(fileName = "MapInfo", menuName = "Scriptable Objects/Map Info")]
     public class MapInfo : ScriptableObject {
 
         [Serializable]
@@ -13,7 +12,11 @@ namespace Map {
             public int count;
         }
 
-        public int levelNumber;
+        public int stageNumber;
+        public float healthMultiplier = 1f;
+        public float rewardMultiplier = 1f;
+        public float moveSpeedMultiplier = 1f;
+        public float moveRadiusMultiplier = 1f;
         public FishInMap[] fishes;
     }
 }
