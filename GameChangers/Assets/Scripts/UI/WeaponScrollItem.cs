@@ -9,6 +9,7 @@ using Weapon;
 namespace UI {
     public class WeaponScrollItem : MonoBehaviour {
         [SerializeField] private Image icon;
+        [SerializeField] private Image cooldownOverlay;
         [SerializeField] private TMP_Text weaponName;
         [SerializeField] private TMP_Text details;
         [SerializeField] private TMP_Text level;
@@ -40,6 +41,22 @@ namespace UI {
             Refresh();
         }
 
+        private void Update() {
+            RefreshCooldown();
+        }
+
+        private void RefreshCooldown() {
+            float ratio = Weapon != null ? Weapon.GetCooldownRatio() : 0f;
+            bool isCooling = ratio > 0f;
+            if (cooldownOverlay.enabled != isCooling) {
+                cooldownOverlay.enabled = isCooling;
+            }
+
+            if (isCooling) {
+                cooldownOverlay.fillAmount = ratio;
+            }
+        }
+
         public void Refresh() {
             if (Weapon == null) {
                 var status = PlayerStatus.Instance;
@@ -68,6 +85,7 @@ namespace UI {
             }
             Weapon = null;
             icon.sprite = null;
+            cooldownOverlay.enabled = false;
         }
     }
 }
