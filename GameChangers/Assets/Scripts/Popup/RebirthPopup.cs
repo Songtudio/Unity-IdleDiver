@@ -16,6 +16,7 @@ namespace Popup {
         [SerializeField] private ScrollRect upgradeScroll;
 
         private readonly List<RebirthUpgradeItem> items = new List<RebirthUpgradeItem>();
+        private CountTextTweener pearlCounter;
         private StageManager stage;
         private bool isRebirthing;
 
@@ -51,6 +52,7 @@ namespace Popup {
                 }
             }
             items.Clear();
+            pearlCounter?.Kill();
         }
 
         protected override void OnClickOk() {
@@ -85,7 +87,8 @@ namespace Popup {
         private void Refresh() {
             int reward = RebirthManager.Instance.PendingReward;
 
-            pearlText.text = FormatPearls(RebirthManager.Instance.Pearls);
+            pearlCounter ??= new CountTextTweener(pearlText, FormatPearls);
+            pearlCounter.Set(RebirthManager.Instance.Pearls);
             int requiredStage = Array.FindIndex(RebirthManager.Instance.Data.stageRewards, static pearls => pearls > 0) + 1;
             rewardText.text = reward > 0 ? $"Earn {FormatPearls(reward)}" : $"Clear Stage {requiredStage} to rebirth";
             okButton.gameObject.SetActive(reward > 0);
@@ -102,6 +105,6 @@ namespace Popup {
             }
         }
 
-        private static string FormatPearls(int amount) => $"{amount:N0} {(amount == 1 ? "Pearl" : "Pearls")}";
+        private static string FormatPearls(long amount) => $"{amount:N0} {(amount == 1 ? "Pearl" : "Pearls")}";
     }
 }
