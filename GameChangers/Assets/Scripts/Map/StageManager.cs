@@ -27,7 +27,7 @@ namespace Map {
         private readonly Rect SpawnArea = new Rect(-SpawnAreaMaxX, -SpawnAreaMaxY, SpawnAreaWidth, SpawnAreaHeight);
 
         private readonly Transform[] oxygenTanks = new Transform[OxygenTankPositions.Length];
-        private readonly Dictionary<FishBase, string> stageFish = new Dictionary<FishBase, string>();
+        private readonly Dictionary<FishBase, FishInfo.Species> stageFish = new Dictionary<FishBase, FishInfo.Species>();
         private readonly List<FishBase> fishInRange = new List<FishBase>();
 
         private MapInfo currentStage;
@@ -52,7 +52,7 @@ namespace Map {
             attackManager.StopAll();
         }
 
-        public void SetStage(MapInfo curStage, bool cleared = false) {
+        public void SetStage(MapInfo curStage, bool cleared = false, int[] fishLeft = null) {
             if (curStage == null) {
                 Debug.LogError("StageManager.SetStage::curStage is null");
                 return;
@@ -74,11 +74,18 @@ namespace Map {
             if (cleared) return;
 
             // 물고기 배치
+            var restored = fishLeft == null ? null : (int[])fishLeft.Clone();
             for (int i = 0; i < curStage.fishes.Length; ++i) {
                 var fish = curStage.fishes[i];
                 string prefabName = FishInfo.GetPrefabName(fish.species);
+                int count = fish.count;
+                int species = (int)fish.species;
+                if (restored != null && species < restored.Length) {
+                    count = Mathf.Clamp(restored[species], 0, count);
+                    restored[species] -= count;
+                }
 
-                for (int j = 0; j < fish.count; ++j) {
+                for (int j = 0; j < count; ++j) {
                     var obj = ObjectPooling.Instance.Get<FishBase>(prefabName, mapRoot);
                     if (obj != null) {
                         FishData.Info stats = obj.GetBaseStats(fishData);
@@ -91,19 +98,27 @@ namespace Map {
                             Random.Range(SpawnArea.yMin, SpawnArea.yMax), 0);
 
                         obj.Initialize(position, health, reward, moveSpeed, moveRadius);
-                        stageFish.Add(obj, prefabName);
+                        stageFish.Add(obj, fish.species);
                     }
                 }
             }
             OnChanged?.Invoke();
         }
-        
+
+        internal int[] GetFishLeft() {
+            var counts = new int[(int)FishInfo.Species.Count];
+            foreach (var species in stageFish.Values) {
+                counts[(int)species]++;
+            }
+            return counts;
+        }
+
         public void Release() {
             attackManager.StopAll();
 
             foreach (var entry in stageFish) {
                 if (entry.Key != null && entry.Key.gameObject.activeSelf) {
-                    ObjectPooling.Instance.TryAbandon(entry.Value, entry.Key.gameObject);
+                    ObjectPooling.Instance.TryAbandon(FishInfo.GetPrefabName(entry.Value), entry.Key.gameObject);
                 }
             }
             stageFish.Clear();
@@ -177,11 +192,11 @@ namespace Map {
         }
 
         public void CatchFish(FishBase fish) {
-            if (fish == null || fish.Health > 0 || !stageFish.Remove(fish, out string prefabName)) return;
+            if (fish == null || fish.Health > 0 || !stageFish.Remove(fish, out var species)) return;
 
             SaveManager.Instance.Coins += fish.Reward;
 
-            ObjectPooling.Instance.TryAbandon(prefabName, fish.gameObject);
+            ObjectPooling.Instance.TryAbandon(FishInfo.GetPrefabName(species), fish.gameObject);
             OnChanged?.Invoke();
 
             if (isCleared) {

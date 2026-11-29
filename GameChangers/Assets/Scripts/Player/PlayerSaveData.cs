@@ -6,6 +6,7 @@ namespace Player {
     public sealed class PlayerSaveData {
         public int currentStage;
         public int highestClearedStage;
+        public int[] fishLeft;
         public long coins;
         public int rebirthCount;
         public RebirthSaveData rebirth = new RebirthSaveData();

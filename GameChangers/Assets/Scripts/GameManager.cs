@@ -9,6 +9,7 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     private PlayerFSM playerFsm;
     private Vector3 playerSpawnPosition;
     private bool isChangingStage;
+    private bool isInitialized;
 
     private void Start() {
         PlayerFSM.BreatheCompleted += OnBreatheCompleted;
@@ -20,7 +21,14 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         stageManager.OnCleared -= OnStageOnCleared;
     }
 
+    private void OnApplicationPause(bool paused) {
+        if (!paused || !isInitialized) return;
+
+        SaveProgress();
+    }
+
     public async UniTask InitializeAsync() {
+        isInitialized = false;
         WeaponManager.Instance.Initialize();
         RebirthManager.Instance.Initialize();
 
@@ -31,7 +39,8 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
 
         var map = MapLoader.Instance.CurMap;
         if (map != null && map.stageNumber == save.currentStage) {
-            stageManager.SetStage(map, save.highestClearedStage >= save.currentStage);
+            stageManager.SetStage(map, save.highestClearedStage >= save.currentStage, save.fishLeft);
+            isInitialized = true;
         }
     }
 
@@ -51,6 +60,11 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         if (saveData.highestClearedStage >= stage) return;
 
         saveData.highestClearedStage = stage;
+        SaveProgress();
+    }
+
+    internal void SaveProgress() {
+        SaveManager.Instance.SaveData.fishLeft = stageManager.GetFishLeft();
         SaveManager.Instance.Save();
     }
 

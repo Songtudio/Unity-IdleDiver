@@ -38,7 +38,7 @@ public class RebirthManager {
         rebirth.levels[(int)type]++;
         rebirth.coins -= cost;
         try {
-            SaveManager.Instance.Save();
+            GameManager.Instance.SaveProgress();
         } catch {
             rebirth.levels[(int)type]--;
             rebirth.coins += cost;
