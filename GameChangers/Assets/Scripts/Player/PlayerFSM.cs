@@ -28,7 +28,7 @@ public class PlayerFSM : MonoBehaviour {
     }
 
     private void Update() {
-        if (!isInitialized) return;
+        if (!isInitialized || (stageManager.isCleared && stageManager.StageNumber == StageManager.MaxStage)) return;
 
         if (breatheTime == 0f) {
             PlayerStatus.Instance.Update();
@@ -72,24 +72,38 @@ public class PlayerFSM : MonoBehaviour {
         }
 
         var distance = Vector2.Distance(transform.position, targetFish.transform.position);
-        if (distance <= PlayerStatus.Instance.AttackReach) {
+        if (distance <= WeaponManager.Instance.GetClosestAttackRange()) {
             targetFish.IsMovementPaused = true;
             curState = State.Attack;
         } else {
-            MoveTowards(targetFish.transform.position, out _);
+            AttackFish(distance);
+            if (targetFish != null) {
+                MoveTowards(targetFish.transform.position, out _);
+            }
         }
     }
     
     private void HandleAttackState() {
-        if (targetFish == null || !targetFish.isActiveAndEnabled ||
-            Vector2.Distance(transform.position, targetFish.transform.position) > PlayerStatus.Instance.AttackReach) {
+        if (targetFish == null || !targetFish.isActiveAndEnabled) {
             ReleaseFish();
             curState = State.Move;
             return;
         }
 
+        float distance = Vector2.Distance(transform.position, targetFish.transform.position);
+        if (distance > WeaponManager.Instance.GetClosestAttackRange()) {
+            ReleaseFish();
+            curState = State.Move;
+            return;
+        }
+        AttackFish(distance);
+    }
+
+    private void AttackFish(float distance) {
         Vector2 targetPosition = targetFish.transform.position;
         foreach (var weapon in WeaponManager.Instance.Equipments) {
+            if (distance > weapon.AttackRange) continue;
+
             weapon.TryAttack(stageManager, targetFish, transform.position, targetPosition);
         }
 

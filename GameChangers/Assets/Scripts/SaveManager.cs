@@ -7,6 +7,7 @@ using UnityEngine;
 public class SaveManager {
     public static SaveManager Instance { get; } = new SaveManager();
     public event Action CoinsChanged;
+    public event Action RunReset;
 
     private SaveManager() { }
 
@@ -29,14 +30,36 @@ public class SaveManager {
             string json = await File.ReadAllTextAsync(SaveFilePath).AsUniTask();
             SaveData = JsonUtility.FromJson<PlayerSaveData>(json);
         }
+
+        SaveData.rebirth ??= new RebirthSaveData();
+        SaveData.rebirth.levels ??= new int[(int)RebirthUpgrade.Count];
         WeaponManager.Instance.Restore(SaveData.equipment);
         CoinsChanged?.Invoke();
     }
 
-    public async UniTask SaveAsync() {
+    public void Save() {
         SaveData.equipment = WeaponManager.Instance.Capture();
+        Write(SaveData);
+    }
+
+    public void ResetRun(int reward) {
+        var newRun = new PlayerSaveData {
+            currentStage = 1,
+            rebirthCount = SaveData.rebirthCount + 1,
+            rebirth = new RebirthSaveData {
+                coins = SaveData.rebirth.coins + reward,
+                levels = SaveData.rebirth.levels
+            }
+        };
+        Write(newRun);
+        SaveData = newRun;
+        WeaponManager.Instance.Restore(newRun.equipment);
+        CoinsChanged?.Invoke();
+        RunReset?.Invoke();
+    }
+
+    private static void Write(PlayerSaveData data) {
         Directory.CreateDirectory(Application.persistentDataPath);
-        string json = JsonUtility.ToJson(SaveData);
-        await File.WriteAllTextAsync(SaveFilePath, json).AsUniTask();
+        File.WriteAllText(SaveFilePath, JsonUtility.ToJson(data));
     }
 }

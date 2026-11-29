@@ -20,12 +20,14 @@ namespace UI {
         private void OnEnable() {
             unlockButton.onClick.AddListener(OnClickUnlock);
             SaveManager.Instance.CoinsChanged += RefreshUnlockCost;
+            SaveManager.Instance.RunReset += Refresh;
             Refresh();
         }
 
         private void OnDisable() {
             unlockButton.onClick.RemoveListener(OnClickUnlock);
             SaveManager.Instance.CoinsChanged -= RefreshUnlockCost;
+            SaveManager.Instance.RunReset -= Refresh;
             ReleaseItems();
         }
 

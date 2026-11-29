@@ -5,26 +5,34 @@ using UnityEngine;
 public class GameManager : SingletonMonoBehaviour<GameManager> {
     [SerializeField] private StageManager stageManager;
     public StageManager CurrentStageManager => stageManager;
+
     private PlayerFSM playerFsm;
-    private bool isProcessingClear;
+    private Vector3 playerSpawnPosition;
+    private bool isChangingStage;
 
     private void Start() {
         PlayerFSM.BreatheCompleted += OnBreatheCompleted;
+        stageManager.OnCleared += OnStageOnCleared;
     }
 
     private void OnDestroy() {
         PlayerFSM.BreatheCompleted -= OnBreatheCompleted;
+        stageManager.OnCleared -= OnStageOnCleared;
     }
 
     public async UniTask InitializeAsync() {
         WeaponManager.Instance.Initialize();
+        RebirthManager.Instance.Initialize();
 
         await SaveManager.Instance.LoadAsync();
-        
-        await MapLoader.Instance.LoadMapAsync(SaveManager.Instance.SaveData.currentStage);
 
-        stageManager.SetStage(MapLoader.Instance.CurMap);
-        isProcessingClear = false;
+        var save = SaveManager.Instance.SaveData;
+        await MapLoader.Instance.LoadMapAsync(save.currentStage);
+
+        var map = MapLoader.Instance.CurMap;
+        if (map != null && map.stageNumber == save.currentStage) {
+            stageManager.SetStage(map, save.highestClearedStage >= save.currentStage);
+        }
     }
 
     public void InitializePlayer(PlayerFSM player) {
@@ -34,23 +42,56 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         }
 
         playerFsm = player;
+        playerSpawnPosition = player.transform.position;
         playerFsm.Initialize(stageManager);
     }
 
+    private void OnStageOnCleared(int stage) {
+        var saveData = SaveManager.Instance.SaveData;
+        if (saveData.highestClearedStage >= stage) return;
+
+        saveData.highestClearedStage = stage;
+        SaveManager.Instance.Save();
+    }
+
     private void OnBreatheCompleted() {
-        if (stageManager.isCleared && !isProcessingClear) {
-            isProcessingClear = true;
-            MoveToNextStage().Forget();
+        if (stageManager.isCleared && stageManager.StageNumber < StageManager.MaxStage && !isChangingStage) {
+            MoveToNextStageAsync().Forget();
         }
     }
 
-    private async UniTask MoveToNextStage() {
-        ++SaveManager.Instance.SaveData.currentStage;
+    private async UniTask MoveToNextStageAsync() {
+        isChangingStage = true;
+        try {
+            int nextStageNumber = stageManager.StageNumber + 1;
+            await MapLoader.Instance.LoadMapAsync(nextStageNumber);
 
-        await MapLoader.Instance.LoadMapAsync(SaveManager.Instance.SaveData.currentStage);
+            var map = MapLoader.Instance.CurMap;
+            if (map == null || map.stageNumber != nextStageNumber) return;
 
-        stageManager.SetStage(MapLoader.Instance.CurMap);
+            SaveManager.Instance.SaveData.currentStage = nextStageNumber;
+            stageManager.SetStage(map);
+        } finally {
+            isChangingStage = false;
+        }
+    }
 
-        isProcessingClear = false;
+    internal async UniTask<bool> TryRestartRunAsync() {
+        if (RebirthManager.Instance.PendingReward == 0 || isChangingStage) return false;
+
+        isChangingStage = true;
+        try {
+            await MapLoader.Instance.LoadMapAsync(1);
+            var map = MapLoader.Instance.CurMap;
+            if (map == null || map.stageNumber != 1) return false;
+
+            SaveManager.Instance.ResetRun(RebirthManager.Instance.PendingReward);
+            playerFsm.transform.position = playerSpawnPosition;
+            playerFsm.Initialize(stageManager);
+            stageManager.SetStage(map);
+            return true;
+        } finally {
+            isChangingStage = false;
+        }
     }
 }

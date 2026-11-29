@@ -15,11 +15,16 @@ public abstract class FishBase : MonoBehaviour {
     protected Vector3 targetPosition = Vector3.back;
 
     public int Health { get; private set; }
+    public CircleCollider2D HitCollider { get; private set; }
     public bool IsMovementPaused { get; set; }
     private double stunnedUntil;
     private double pulledUntil;
     private Vector2 pullCenter;
     private float pullSpeed;
+
+    private void Awake() {
+        HitCollider = GetComponentInChildren<CircleCollider2D>();
+    }
 
     private void Update() {
         double now = Time.timeAsDouble;

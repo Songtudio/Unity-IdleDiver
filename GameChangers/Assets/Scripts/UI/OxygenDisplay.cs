@@ -9,7 +9,7 @@ namespace UI {
 
         private void LateUpdate() {
             float oxygen = PlayerStatus.Instance.Oxygen;
-            gauge.fillAmount = oxygen / PlayerStatus.MaxOxygen;
+            gauge.fillAmount = oxygen / PlayerStatus.Instance.MaxOxygen;
             oxygenText.SetText("{0:0}", oxygen);
         }
     }
