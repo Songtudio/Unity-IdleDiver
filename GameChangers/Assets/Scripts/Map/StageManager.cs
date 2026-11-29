@@ -43,6 +43,8 @@ namespace Map {
 
         public bool isCleared => currentStage != null && stageFish.Count == 0;
 
+        public bool IsAllCleared => StageNumber >= MaxStage && isCleared;
+
         public const int MaxStage = 5;
 
         private void Awake() {

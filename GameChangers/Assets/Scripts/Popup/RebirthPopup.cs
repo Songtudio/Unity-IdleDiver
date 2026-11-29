@@ -12,6 +12,7 @@ namespace Popup {
     public sealed class RebirthPopup : PopupHandler {
         [SerializeField] private TMP_Text pearlText;
         [SerializeField] private TMP_Text rewardText;
+        [SerializeField] private GameObject notice;
         [SerializeField] private ScrollRect upgradeScroll;
 
         private readonly List<RebirthUpgradeItem> items = new List<RebirthUpgradeItem>();
@@ -89,6 +90,11 @@ namespace Popup {
             rewardText.text = reward > 0 ? $"Earn {FormatPearls(reward)}" : $"Clear Stage {requiredStage} to rebirth";
             okButton.gameObject.SetActive(reward > 0);
             okButton.interactable = !isRebirthing;
+
+            // 모든 스테이지를 클리어한 경우 환생을 유도하는 문구를 보여주고, 팝업을 닫을 수 없게 함.
+            bool isAllCleared = GameManager.Instance.CurrentStageManager.IsAllCleared;
+            notice.SetActive(isAllCleared);
+            quitButton.gameObject.SetActive(!isAllCleared);
             quitButton.interactable = !isRebirthing;
 
             foreach (var item in items) {
