@@ -12,14 +12,18 @@ namespace Popup {
     public sealed class RebirthPopup : PopupHandler {
         [SerializeField] private TMP_Text pearlText;
         [SerializeField] private TMP_Text rewardText;
+        [SerializeField] private GameObject notice;
         [SerializeField] private ScrollRect upgradeScroll;
 
         private readonly List<RebirthUpgradeItem> items = new List<RebirthUpgradeItem>();
+        private CountTextTweener pearlCounter;
         private StageManager stage;
         private bool isRebirthing;
+        private bool forceRebirth;
 
         public override void SetData(Param param, int sortingOrder) {
             base.SetData(param, sortingOrder);
+            forceRebirth = GameManager.Instance.CurrentStageManager.IsAllCleared;
             for (int i = 0; i < (int)RebirthUpgrade.Count; i++) {
                 var item = ObjectPooling.Instance.Get<RebirthUpgradeItem>(nameof(RebirthUpgradeItem), upgradeScroll.content);
                 if (item == null) continue;
@@ -50,6 +54,7 @@ namespace Popup {
                 }
             }
             items.Clear();
+            pearlCounter?.Kill();
         }
 
         protected override void OnClickOk() {
@@ -84,11 +89,17 @@ namespace Popup {
         private void Refresh() {
             int reward = RebirthManager.Instance.PendingReward;
 
-            pearlText.text = FormatPearls(RebirthManager.Instance.Pearls);
+            pearlCounter ??= new CountTextTweener(pearlText, FormatPearls);
+            pearlCounter.Set(RebirthManager.Instance.Pearls);
             int requiredStage = Array.FindIndex(RebirthManager.Instance.Data.stageRewards, static pearls => pearls > 0) + 1;
             rewardText.text = reward > 0 ? $"Earn {FormatPearls(reward)}" : $"Clear Stage {requiredStage} to rebirth";
             okButton.gameObject.SetActive(reward > 0);
             okButton.interactable = !isRebirthing;
+
+            // 올클리어 상태에서 열린 팝업에 안내를 표시하고 닫기 버튼을 숨김.
+            bool showForcedNotice = forceRebirth && GameManager.Instance.CurrentStageManager.IsAllCleared;
+            notice.SetActive(showForcedNotice);
+            quitButton.gameObject.SetActive(!showForcedNotice);
             quitButton.interactable = !isRebirthing;
 
             foreach (var item in items) {
@@ -96,6 +107,6 @@ namespace Popup {
             }
         }
 
-        private static string FormatPearls(int amount) => $"{amount:N0} {(amount == 1 ? "Pearl" : "Pearls")}";
+        private static string FormatPearls(long amount) => $"{amount:N0} {(amount == 1 ? "Pearl" : "Pearls")}";
     }
 }

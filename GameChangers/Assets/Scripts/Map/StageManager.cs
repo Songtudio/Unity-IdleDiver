@@ -1,5 +1,7 @@
 using Action = System.Action;
+using Common;
 using Fish;
+using Lofelt.NiceVibrations;
 using Player;
 using System.Collections.Generic;
 using UnityEngine;
@@ -40,6 +42,8 @@ namespace Map {
         public int RemainingFishCount => stageFish.Count;
 
         public bool isCleared => currentStage != null && stageFish.Count == 0;
+
+        public bool IsAllCleared => StageNumber >= MaxStage && isCleared;
 
         public const int MaxStage = 5;
 
@@ -142,6 +146,9 @@ namespace Map {
             fish.TakeDamage(damage);
             if (fish.Health < previousHealth) {
                 FishHitEffect.Play(fish.HitCollider.bounds.center, mapRoot);
+                if (fish.Health > 0) {
+                    TimedHapticHelper.PlayPreset(HapticPatterns.PresetType.LightImpact);
+                }
             }
 
             if (fish.Health <= 0) {
@@ -204,6 +211,7 @@ namespace Map {
             if (fish == null || fish.Health > 0 || !stageFish.Remove(fish, out var species)) return;
 
             SaveManager.Instance.Coins += fish.Reward;
+            TimedHapticHelper.PlayPreset(HapticPatterns.PresetType.MediumImpact);
             if (fish.Reward > 0) {
                 FishCoinEffect.Play(fish.HitCollider.bounds.center, fish.Reward, mapRoot);
             }

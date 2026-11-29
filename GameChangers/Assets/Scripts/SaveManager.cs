@@ -10,7 +10,13 @@ public class SaveManager {
     public event Action CoinsChanged;
     public event Action RunReset;
 
+    private readonly string saveFilePath;
+
     private SaveManager() { }
+
+    internal SaveManager(string saveFilePath) {
+        this.saveFilePath = saveFilePath;
+    }
 
     public PlayerSaveData SaveData { get; private set; } = new PlayerSaveData {
         currentStage = 1
@@ -24,7 +30,7 @@ public class SaveManager {
         }
     }
 
-    private static string SaveFilePath => Path.Combine(Application.persistentDataPath, "save.json");
+    private string SaveFilePath => saveFilePath ?? Path.Combine(Application.persistentDataPath, "save.json");
 
     public async UniTask LoadAsync(CancellationToken token = default) {
         var data = new PlayerSaveData { currentStage = 1 };
@@ -71,8 +77,8 @@ public class SaveManager {
         RunReset?.Invoke();
     }
 
-    private static void Write(PlayerSaveData data) {
-        Directory.CreateDirectory(Application.persistentDataPath);
+    private void Write(PlayerSaveData data) {
+        Directory.CreateDirectory(Path.GetDirectoryName(SaveFilePath));
         File.WriteAllText(SaveFilePath, JsonUtility.ToJson(data));
     }
 }

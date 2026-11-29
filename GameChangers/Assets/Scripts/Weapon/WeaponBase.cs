@@ -34,6 +34,14 @@ namespace Weapon {
             }
         }
 
+        /// <summary>남은 쿨타임 비율. 0이면 사용 가능, 1이면 방금 사용함.</summary>
+        public float GetCooldownRatio() {
+            float cooldown = CooldownTime;
+            if (cooldown <= 0f) return 0f;
+
+            return Mathf.Clamp01((float)(nextAttackTime - Time.timeAsDouble) / cooldown);
+        }
+
         protected abstract bool Attack(StageManager stage, FishBase target, Vector2 playerPosition, Vector2 targetPosition);
 
         internal void Initialize(int level, int unlockOrder) {
