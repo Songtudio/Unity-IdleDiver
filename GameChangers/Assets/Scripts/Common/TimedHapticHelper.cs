@@ -68,7 +68,7 @@ namespace Common {
             Refresh();
 
             if (IsOverButton(position)) {
-                PlayPreset(HapticPatterns.PresetType.SoftImpact);
+                PlayPreset(HapticPatterns.PresetType.LightImpact);
             }
         }
 
