@@ -14,6 +14,7 @@ namespace UI {
         [SerializeField] private TMP_Text details;
         [SerializeField] private TMP_Text level;
         [SerializeField] private Button upgradeBtn;
+        [SerializeField] private HoldRepeater upgradeRepeater;
         [SerializeField] private TMP_Text cost;
 
         public WeaponBase Weapon { get; private set; }
@@ -35,10 +36,22 @@ namespace UI {
             transform.localScale = Vector3.one;
 
             upgradeAction = upgrade;
-            upgradeBtn.onClick.AddListener(upgradeAction);
+            upgradeBtn.onClick.AddListener(OnClickUpgrade);
+            upgradeRepeater.OnRepeat += OnRepeatUpgrade;
 
             SaveManager.Instance.CoinsChanged += Refresh;
             Refresh();
+        }
+
+        private void OnClickUpgrade() {
+            // 길게 눌러 이미 반복 업그레이드가 일어났다면, 손을 뗄 때 발생하는 클릭은 무시함.
+            if (upgradeRepeater.HasRepeated) return;
+
+            upgradeAction?.Invoke();
+        }
+
+        private void OnRepeatUpgrade() {
+            upgradeAction?.Invoke();
         }
 
         private void Update() {
@@ -80,7 +93,8 @@ namespace UI {
         private void OnDisable() {
             SaveManager.Instance.CoinsChanged -= Refresh;
             if (upgradeAction != null) {
-                upgradeBtn.onClick.RemoveListener(upgradeAction);
+                upgradeBtn.onClick.RemoveListener(OnClickUpgrade);
+                upgradeRepeater.OnRepeat -= OnRepeatUpgrade;
                 upgradeAction = null;
             }
             Weapon = null;

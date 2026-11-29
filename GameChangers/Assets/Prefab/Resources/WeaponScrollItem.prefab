@@ -712,6 +712,7 @@ GameObject:
   - component: {fileID: 2841868713190290090}
   - component: {fileID: 8268171447523901693}
   - component: {fileID: 5954104585288091598}
+  - component: {fileID: 7300000000000000001}
   m_Layer: 5
   m_Name: Button
   m_TagString: Untagged
@@ -941,6 +942,7 @@ MonoBehaviour:
   details: {fileID: 1870532186572797427}
   level: {fileID: 644502342974277811}
   upgradeBtn: {fileID: 5954104585288091598}
+  upgradeRepeater: {fileID: 7300000000000000001}
   cost: {fileID: 118619759748964534}
   progressBar: {fileID: 0}
   cooldownOverlay: {fileID: 7200000000000000004}
@@ -1156,3 +1158,17 @@ MonoBehaviour:
   m_FillOrigin: 2
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7300000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8412634404464596376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b7d5c1e9a4f4e2d8c6a0f1b2e3d4c5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI.HoldRepeater
+  holdDelay: 0.5
+  repeatInterval: 0.1
