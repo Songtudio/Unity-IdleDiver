@@ -6,7 +6,7 @@ public class RebirthManager {
     private RebirthManager() { }
 
     public RebirthData Data { get; private set; }
-    public int Coins => SaveManager.Instance.SaveData.rebirth.coins;
+    public int Pearls => SaveManager.Instance.SaveData.rebirth.coins;
     public int MaxLevel => Data.upgradeCosts.Length;
 
     public int PendingReward {

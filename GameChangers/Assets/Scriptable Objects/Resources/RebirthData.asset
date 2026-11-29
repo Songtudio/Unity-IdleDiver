@@ -16,6 +16,7 @@ MonoBehaviour:
   upgradeCosts: 020000000400000006000000
   upgrades:
   - displayName: Oxygen Tank
+    spriteName: WeaponIcons/OxygenTank
     oxygenPerLevel: 0.25
     moveSpeedPerLevel: 0
     rangePerLevel: 0
@@ -23,6 +24,7 @@ MonoBehaviour:
     cooldownReductionPerLevel: 0
     piercePerLevel: 0
   - displayName: Movement Speed
+    spriteName: Characters/Diver
     oxygenPerLevel: 0
     moveSpeedPerLevel: 0.15
     rangePerLevel: 0
@@ -30,6 +32,7 @@ MonoBehaviour:
     cooldownReductionPerLevel: 0
     piercePerLevel: 0
   - displayName: Harpoon
+    spriteName: WeaponIcons/Harpoon
     oxygenPerLevel: 0
     moveSpeedPerLevel: 0
     rangePerLevel: 0.15
@@ -37,6 +40,7 @@ MonoBehaviour:
     cooldownReductionPerLevel: 0.1
     piercePerLevel: 1
   - displayName: Fishing Net
+    spriteName: WeaponIcons/FishingNet
     oxygenPerLevel: 0
     moveSpeedPerLevel: 0
     rangePerLevel: 0.15
@@ -44,6 +48,7 @@ MonoBehaviour:
     cooldownReductionPerLevel: 0
     piercePerLevel: 0
   - displayName: Electric Shocker
+    spriteName: WeaponIcons/ElectricShocker
     oxygenPerLevel: 0
     moveSpeedPerLevel: 0
     rangePerLevel: 0
@@ -51,6 +56,7 @@ MonoBehaviour:
     cooldownReductionPerLevel: 0.15
     piercePerLevel: 0
   - displayName: Vortex Cannon
+    spriteName: WeaponIcons/VortexCannon
     oxygenPerLevel: 0
     moveSpeedPerLevel: 0
     rangePerLevel: 0.15

@@ -6,6 +6,7 @@ public sealed class RebirthData : ScriptableObject {
     [Serializable]
     public struct Info {
         public string displayName;
+        public string spriteName;
         public float oxygenPerLevel;
         public float moveSpeedPerLevel;
         public float rangePerLevel;
