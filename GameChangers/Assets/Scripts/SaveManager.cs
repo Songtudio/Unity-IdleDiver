@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using Player;
 using UnityEngine;
@@ -25,15 +26,23 @@ public class SaveManager {
 
     private static string SaveFilePath => Path.Combine(Application.persistentDataPath, "save.json");
 
-    public async UniTask LoadAsync() {
+    public async UniTask LoadAsync(CancellationToken token = default) {
+        var data = new PlayerSaveData { currentStage = 1 };
         if (File.Exists(SaveFilePath)) {
-            string json = await File.ReadAllTextAsync(SaveFilePath).AsUniTask();
-            SaveData = JsonUtility.FromJson<PlayerSaveData>(json);
+            string json = await File.ReadAllTextAsync(SaveFilePath, token).AsUniTask();
+            data = JsonUtility.FromJson<PlayerSaveData>(json)
+                ?? throw new InvalidDataException("저장 데이터를 읽을 수 없어요.");
         }
 
-        SaveData.rebirth ??= new RebirthSaveData();
-        SaveData.rebirth.levels ??= new int[(int)RebirthUpgrade.Count];
-        WeaponManager.Instance.Restore(SaveData.equipment);
+        token.ThrowIfCancellationRequested();
+        data.rebirth ??= new RebirthSaveData();
+        int levelCount = (int)RebirthUpgrade.Count;
+        if (data.rebirth.levels == null || data.rebirth.levels.Length != levelCount) {
+            Array.Resize(ref data.rebirth.levels, levelCount);
+        }
+
+        WeaponManager.Instance.Restore(data.equipment);
+        SaveData = data;
         CoinsChanged?.Invoke();
     }
 

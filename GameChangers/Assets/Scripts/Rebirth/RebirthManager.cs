@@ -1,5 +1,4 @@
 using Cysharp.Threading.Tasks;
-using UnityEngine;
 
 public class RebirthManager {
     public static RebirthManager Instance { get; } = new RebirthManager();
@@ -16,11 +15,8 @@ public class RebirthManager {
         }
     }
 
-    public void Initialize() {
-        Data = Resources.Load<RebirthData>("RebirthData");
-        if (Data == null) {
-            Debug.LogError("RebirthManager.Initialize::Can not find RebirthData");
-        }
+    internal void Initialize(RebirthData data) {
+        Data = data;
     }
 
     public int GetLevel(RebirthUpgrade type) => SaveManager.Instance.SaveData.rebirth.levels[(int)type];

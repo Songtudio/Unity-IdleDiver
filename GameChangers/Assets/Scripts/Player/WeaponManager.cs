@@ -10,20 +10,20 @@ public class WeaponManager {
 
     public enum WeaponType { Harpoon = 0, FishingNet = 1, VortexCannon = 2, ElectricShocker = 3, Count = 4 }
 
-    public List<WeaponBase> Equipments { get; } = new List<WeaponBase> { new Harpoon() };
+    private readonly List<WeaponBase> equipments = new List<WeaponBase> { new Harpoon() };
+    public IReadOnlyList<WeaponBase> Equipments { get; }
     public WeaponData WeaponData { get; private set; }
     public UnlockData UnlockData { get; private set; }
     public bool CanUnlock => Equipments.Count < UnlockData.unlocks.Length;
     public long UnlockCost => CanUnlock ? UnlockData.unlocks[Equipments.Count].cost : 0;
 
-    private WeaponManager() { }
+    private WeaponManager() {
+        Equipments = equipments.AsReadOnly();
+    }
 
-    public void Initialize() {
-        WeaponData = Resources.Load<WeaponData>("WeaponData");
-        UnlockData = Resources.Load<UnlockData>("UnlockData");
-        if (WeaponData == null || UnlockData == null) {
-            Debug.LogError($"WeaponManager.Initialize::Data is null {WeaponData}/{UnlockData}");
-        }
+    internal void Initialize(WeaponData weaponData, UnlockData unlockData) {
+        WeaponData = weaponData;
+        UnlockData = unlockData;
     }
 
     public WeaponData.Info GetWeaponData(WeaponType type) => WeaponData.weapons.First(weapon => weapon.type == type);
@@ -52,11 +52,7 @@ public class WeaponManager {
             Debug.LogError($"WeaponManager.AddWeapon::{weapon.Type} already contains");
             return;
         }
-        Equipments.Add(weapon);
-    }
-
-    public void Reset() {
-        Equipments.Clear();
+        equipments.Add(weapon);
     }
 
     public bool HasWeapon(WeaponType type) {
@@ -82,14 +78,9 @@ public class WeaponManager {
     }
 
     public void Restore(IReadOnlyList<EquipmentSaveData> equipment) {
-        if (equipment == null) {
-            Debug.LogError("WeaponManager.Restore::equipment is null");
-            return;
-        }
+        equipments.Clear();
 
-        Reset();
-
-        foreach (var saved in equipment) {
+        foreach (var saved in equipment ?? Array.Empty<EquipmentSaveData>()) {
             var type = saved.type;
             if (type < 0 || type >= WeaponType.Count) {
                 Debug.LogError($"WeaponManager.Restore::invalid type {type}/{(int)type}");
@@ -101,15 +92,17 @@ public class WeaponManager {
                 order = Equipments.Count;
             }
 
+            if (HasWeapon(type)) continue;
+
             var weapon = CreateWeapon(type);
             weapon.Initialize(saved.upgradeLevel, order);
-            Equipments.Add(weapon);
+            equipments.Add(weapon);
         }
 
         if (Equipments.Count == 0) {
-            Equipments.Add(new Harpoon());
+            equipments.Add(new Harpoon());
         }
-        Equipments.Sort((left, right) => left.UnlockOrder.CompareTo(right.UnlockOrder));
+        equipments.Sort(static (left, right) => left.UnlockOrder.CompareTo(right.UnlockOrder));
     }
 
     public List<EquipmentSaveData> Capture() {

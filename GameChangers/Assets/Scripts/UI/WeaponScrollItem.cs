@@ -17,6 +17,7 @@ namespace UI {
         [SerializeField] private ProgressBar progressBar;
 
         public WeaponBase Weapon { get; private set; }
+        private UnityAction upgradeAction;
 
         public void InitializeWeapon(WeaponBase weapon) {
             Weapon = weapon;
@@ -34,7 +35,8 @@ namespace UI {
             transform.localScale = Vector3.one;
             progressBar.Initialize();
 
-            upgradeBtn.onClick.AddListener(upgrade);
+            upgradeAction = upgrade;
+            upgradeBtn.onClick.AddListener(upgradeAction);
 
             SaveManager.Instance.CoinsChanged += Refresh;
             Refresh();
@@ -60,9 +62,14 @@ namespace UI {
             upgradeBtn.interactable = canUpgrade && SaveManager.Instance.Coins >= price;
         }
 
-        public void Release() {
+        private void OnDisable() {
             SaveManager.Instance.CoinsChanged -= Refresh;
-            upgradeBtn.onClick.RemoveAllListeners();
+            if (upgradeAction != null) {
+                upgradeBtn.onClick.RemoveListener(upgradeAction);
+                upgradeAction = null;
+            }
+            Weapon = null;
+            icon.sprite = null;
         }
     }
 }

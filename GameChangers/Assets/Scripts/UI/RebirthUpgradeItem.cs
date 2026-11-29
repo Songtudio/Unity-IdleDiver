@@ -37,7 +37,7 @@ namespace UI {
             upgradeButton.interactable = canInteract && cost > 0 && RebirthManager.Instance.Pearls >= cost;
         }
 
-        internal void Release() {
+        private void OnDisable() {
             icon.sprite = null;
             upgradeButton.onClick.RemoveListener(OnClickUpgrade);
             OnUpgrade = null;

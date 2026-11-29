@@ -60,7 +60,13 @@ namespace Weapon {
 
         internal void ReturnToPool() {
             attacks = null;
-            ObjectPooling.Instance.TryAbandon(PoolKey, gameObject);
+            hitFish.Clear();
+            var pool = ObjectPooling.Instance;
+            if (pool != null) {
+                pool.TryAbandon(PoolKey, gameObject);
+            } else {
+                gameObject.SetActive(false);
+            }
         }
     }
 }

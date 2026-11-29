@@ -25,6 +25,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7981653ea5c3c494da3f1f2f330601d7
+    m_Address: FishData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7a51b785a6b816a4ba1d8824f8f40e8c
     m_Address: Assets/Scriptable Objects/Map_1.asset
     m_ReadOnly: 0
@@ -35,8 +40,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d238a3ed63c4c8449b7fc31f4c1dca3c
+    m_Address: WeaponData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d7f3644792855f848aed62f245752d7a
     m_Address: Assets/Scriptable Objects/Map_5.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f17a739b9f673bc429b319659227a341
+    m_Address: RebirthData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fb225ba4fd1cac74db52b6046b966344
+    m_Address: UnlockData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

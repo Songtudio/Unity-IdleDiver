@@ -17,7 +17,10 @@ namespace Common {
             if (!isInUse) return;
 
             isInUse = false;
-            ObjectPooling.Instance.TryAbandon(poolKey, gameObject);
+            var pool = ObjectPooling.Instance;
+            if (pool != null) {
+                pool.TryAbandon(poolKey, gameObject);
+            }
         }
 
         protected virtual void OnDisable() {

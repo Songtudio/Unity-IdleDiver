@@ -44,8 +44,11 @@ namespace Map {
         public const int MaxStage = 5;
 
         private void Awake() {
-            fishData = Resources.Load<FishData>("FishData");
             attackManager = new AttackManager(this, mapRoot);
+        }
+
+        internal void InitializeFishData(FishData data) {
+            fishData = data;
         }
 
         private void OnDisable() {

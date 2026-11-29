@@ -1,25 +1,31 @@
-﻿using Cysharp.Threading.Tasks;
-using UnityEngine;
-using UnityEngine.AddressableAssets;
+using System;
+using System.Threading;
+using Common;
+using Cysharp.Threading.Tasks;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace Map {
-    public class MapLoader {
-        public static MapLoader Instance { get; } = new MapLoader();
-        
-        public MapInfo CurMap { get; private set; }
-        
-        private MapLoader() { }
+    internal sealed class MapLoader {
+        private AsyncOperationHandle<MapInfo> current;
 
-        public async UniTask LoadMapAsync(int stageNumber) {
-            var handle = Addressables.LoadAssetAsync<MapInfo>($"Assets/Scriptable Objects/Map_{stageNumber}.asset");
-            var res = await handle.ToUniTask();
+        internal async UniTask ApplyAsync(int stageNumber, Action<MapInfo> apply, CancellationToken token) {
+            var next = await AddressableHelper.LoadAsync<MapInfo>($"Assets/Scriptable Objects/Map_{stageNumber}.asset", token);
+            try {
+                if (next.Result.stageNumber != stageNumber) {
+                    throw new InvalidOperationException($"불러온 맵의 스테이지 번호가 달라요. {stageNumber}");
+                }
 
-            if (handle.Status == AsyncOperationStatus.Succeeded) {
-                CurMap = res;
-            } else {
-                Debug.LogError($"MapManager.LoadMapAsync::failed to load ModeInfo/{handle.Status}/{handle.OperationException}");
+                apply(next.Result);
+                AddressableHelper.Release(ref current);
+                current = next;
+                next = default;
+            } finally {
+                AddressableHelper.Release(ref next);
             }
+        }
+
+        internal void Release() {
+            AddressableHelper.Release(ref current);
         }
     }
 }

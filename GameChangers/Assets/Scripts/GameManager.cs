@@ -1,13 +1,25 @@
+using System;
+using System.Threading;
+using Common;
 using Cysharp.Threading.Tasks;
+using Fish;
 using Map;
+using Popup;
 using UnityEngine;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 using Utility;
+using Weapon;
 
 public class GameManager : SingletonMonoBehaviour<GameManager> {
     [SerializeField] private StageManager stageManager;
     public StageManager CurrentStageManager => stageManager;
 
+    private readonly MapLoader mapLoader = new MapLoader();
+    private AsyncOperationHandle<WeaponData> weaponData;
+    private AsyncOperationHandle<UnlockData> unlockData;
+    private AsyncOperationHandle<RebirthData> rebirthData;
+    private AsyncOperationHandle<FishData> fishData;
     private PlayerFSM playerFsm;
     private Vector3 playerSpawnPosition;
     private bool isChangingStage;
@@ -22,6 +34,8 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     private void OnDestroy() {
         PlayerFSM.BreatheCompleted -= OnBreatheCompleted;
         stageManager.OnCleared -= OnStageOnCleared;
+        mapLoader.Release();
+        ReleaseBalanceData();
     }
 
     private void OnApplicationPause(bool paused) {
@@ -30,21 +44,40 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         SaveProgress();
     }
 
-    public async UniTask InitializeAsync() {
-        isInitialized = false;
-        WeaponManager.Instance.Initialize();
-        RebirthManager.Instance.Initialize();
+    public async UniTask InitializeAsync(CancellationToken cancellationToken = default) {
+        if (isInitialized) return;
+        if (isChangingStage) throw new InvalidOperationException("게임 초기화가 이미 진행 중이에요.");
 
-        await SaveManager.Instance.LoadAsync();
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, destroyCancellationToken);
+        var token = lifetime.Token;
+        isChangingStage = true;
+        try {
+            weaponData = await AddressableHelper.LoadAsync<WeaponData>(nameof(WeaponData), token);
+            unlockData = await AddressableHelper.LoadAsync<UnlockData>(nameof(UnlockData), token);
+            rebirthData = await AddressableHelper.LoadAsync<RebirthData>(nameof(RebirthData), token);
+            fishData = await AddressableHelper.LoadAsync<FishData>(nameof(FishData), token);
+            WeaponManager.Instance.Initialize(weaponData.Result, unlockData.Result);
+            RebirthManager.Instance.Initialize(rebirthData.Result);
+            stageManager.InitializeFishData(fishData.Result);
 
-        var save = SaveManager.Instance.SaveData;
-        await MapLoader.Instance.LoadMapAsync(save.currentStage);
-
-        var map = MapLoader.Instance.CurMap;
-        if (map != null && map.stageNumber == save.currentStage) {
-            stageManager.SetStage(map, save.highestClearedStage >= save.currentStage, save.fishLeft);
+            await SaveManager.Instance.LoadAsync(token);
+            var save = SaveManager.Instance.SaveData;
+            await mapLoader.ApplyAsync(save.currentStage,
+                map => stageManager.SetStage(map, save.highestClearedStage >= save.currentStage, save.fishLeft), token);
             isInitialized = true;
+        } catch {
+            ReleaseBalanceData();
+            throw;
+        } finally {
+            isChangingStage = false;
         }
+    }
+
+    private void ReleaseBalanceData() {
+        AddressableHelper.Release(ref fishData);
+        AddressableHelper.Release(ref rebirthData);
+        AddressableHelper.Release(ref unlockData);
+        AddressableHelper.Release(ref weaponData);
     }
 
     public void InitializePlayer(PlayerFSM player) {
@@ -61,7 +94,6 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     private void OnStageOnCleared(int stage) {
         var saveData = SaveManager.Instance.SaveData;
         if (saveData.highestClearedStage >= stage) return;
-
         saveData.highestClearedStage = stage;
         SaveProgress();
     }
@@ -72,7 +104,7 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     }
 
     private void OnBreatheCompleted() {
-        if (stageManager.isCleared && stageManager.StageNumber < StageManager.MaxStage && !isChangingStage && !isResetting) {
+        if (isInitialized && stageManager.isCleared && stageManager.StageNumber < StageManager.MaxStage && !isChangingStage && !isResetting) {
             MoveToNextStageAsync().Forget();
         }
     }
@@ -81,31 +113,26 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         isChangingStage = true;
         try {
             int nextStageNumber = stageManager.StageNumber + 1;
-            await MapLoader.Instance.LoadMapAsync(nextStageNumber);
-
-            var map = MapLoader.Instance.CurMap;
-            if (map == null || map.stageNumber != nextStageNumber) return;
-
-            SaveManager.Instance.SaveData.currentStage = nextStageNumber;
-            stageManager.SetStage(map);
+            await mapLoader.ApplyAsync(nextStageNumber, map => {
+                stageManager.SetStage(map);
+                SaveManager.Instance.SaveData.currentStage = nextStageNumber;
+            }, destroyCancellationToken);
         } finally {
             isChangingStage = false;
         }
     }
 
     internal async UniTask<bool> TryRestartRunAsync() {
-        if (RebirthManager.Instance.PendingReward == 0 || isChangingStage || isResetting) return false;
+        if (!isInitialized || RebirthManager.Instance.PendingReward == 0 || isChangingStage || isResetting) return false;
 
         isChangingStage = true;
         try {
-            await MapLoader.Instance.LoadMapAsync(1);
-            var map = MapLoader.Instance.CurMap;
-            if (map == null || map.stageNumber != 1) return false;
-
-            SaveManager.Instance.ResetRun(RebirthManager.Instance.PendingReward);
-            playerFsm.transform.position = playerSpawnPosition;
-            playerFsm.Initialize(stageManager);
-            stageManager.SetStage(map);
+            await mapLoader.ApplyAsync(1, map => {
+                SaveManager.Instance.ResetRun(RebirthManager.Instance.PendingReward);
+                playerFsm.transform.position = playerSpawnPosition;
+                playerFsm.Initialize(stageManager);
+                stageManager.SetStage(map);
+            }, destroyCancellationToken);
             return true;
         } finally {
             isChangingStage = false;
@@ -127,13 +154,17 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         }
 
         isInitialized = false;
-        playerFsm.enabled = false;
+        PopupManager.Instance.CloseAll();
+        foreach (var root in playerFsm.gameObject.scene.GetRootGameObjects()) {
+            root.SetActive(false);
+        }
         stageManager.Release();
 
         ObjectPooling.Instance.ClearAll();
         Destroy(ObjectPooling.Instance.gameObject);
         Destroy(gameObject);
 
+        // 새 Splash가 싱글턴을 만들기 전에 기존 인스턴스의 파괴가 끝나도록 기다림.
         await UniTask.NextFrame();
         await SceneManager.LoadSceneAsync("Splash").ToUniTask();
     }

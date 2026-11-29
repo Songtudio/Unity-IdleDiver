@@ -43,9 +43,11 @@ namespace Popup {
                 stage.OnCleared -= OnStageCleared;
             }
 
+            var pool = ObjectPooling.Instance;
             foreach (var item in items) {
-                item.Release();
-                ObjectPooling.Instance.TryAbandon(nameof(RebirthUpgradeItem), item.gameObject);
+                if (pool != null && item != null && item.gameObject.activeSelf) {
+                    pool.TryAbandon(nameof(RebirthUpgradeItem), item.gameObject);
+                }
             }
             items.Clear();
         }

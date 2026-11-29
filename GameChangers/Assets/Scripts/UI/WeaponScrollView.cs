@@ -15,7 +15,8 @@ namespace UI {
 
         private const string ItemPrefabName = "WeaponScrollItem";
         private readonly List<WeaponScrollItem> items = new List<WeaponScrollItem>();
-        private bool isClickUnlocked = false;
+        private bool isClickUnlocked;
+        private int viewRevision;
 
         private void OnEnable() {
             unlockButton.onClick.AddListener(OnClickUnlock);
@@ -25,6 +26,7 @@ namespace UI {
         }
 
         private void OnDisable() {
+            viewRevision++;
             unlockButton.onClick.RemoveListener(OnClickUnlock);
             SaveManager.Instance.CoinsChanged -= RefreshUnlockCost;
             SaveManager.Instance.RunReset -= Refresh;
@@ -37,15 +39,15 @@ namespace UI {
             var oxygen = ObjectPooling.Instance.Get<WeaponScrollItem>(ItemPrefabName, scrollRect.content);
             if (oxygen != null) {
                 items.Add(oxygen);
+                oxygen.InitializeOxygenTank();
             }
-            oxygen.InitializeOxygenTank();
 
             foreach (var weapon in WeaponManager.Instance.Equipments) {
                 var item = ObjectPooling.Instance.Get<WeaponScrollItem>(ItemPrefabName, scrollRect.content);
                 if (item != null) {
                     items.Add(item);
+                    item.InitializeWeapon(weapon);
                 }
-                item.InitializeWeapon(weapon);
             }
 
             if (items.Count > 0) {
@@ -72,26 +74,36 @@ namespace UI {
         }
 
         private async UniTask UnlockAsync() {
-            RefreshUnlockCost();
+            int revision = viewRevision;
+            var save = SaveManager.Instance.SaveData;
+            try {
+                RefreshUnlockCost();
+                var result = await PopupManager.Instance.ShowAsync(nameof(ChoicePopup));
+                if (result == null || this == null || !isActiveAndEnabled || revision != viewRevision ||
+                    save != SaveManager.Instance.SaveData) return;
 
-            var result = await PopupManager.Instance.ShowAsync(nameof(ChoicePopup));
-            if (result is ChoicePopup.Result choice) {
+                if (result is not ChoicePopup.Result { weapon: not null } choice) {
+                    Debug.LogError("WeaponScrollView.UnlockAsync::invalid result of ChoicePopup");
+                    return;
+                }
+
                 var weaponManager = WeaponManager.Instance;
                 long beforeCost = weaponManager.UnlockCost;
+                if (!weaponManager.CanUnlock || SaveManager.Instance.Coins < beforeCost ||
+                    weaponManager.HasWeapon(choice.weapon.Type)) return;
 
-                if (weaponManager.CanUnlock && SaveManager.Instance.Coins >= beforeCost &&
-                    !weaponManager.HasWeapon(choice.weapon.Type)) {
-                    choice.weapon.Initialize(1, weaponManager.Equipments.Count);
-                    weaponManager.AddWeapon(choice.weapon);
-                    SaveManager.Instance.Coins -= beforeCost;
-                    Refresh();
+                choice.weapon.Initialize(1, weaponManager.Equipments.Count);
+                weaponManager.AddWeapon(choice.weapon);
+                SaveManager.Instance.Coins -= beforeCost;
+                Refresh();
+            } finally {
+                isClickUnlocked = false;
+                if (this != null && isActiveAndEnabled) {
+                    RefreshUnlockCost();
                 }
-            } else {
-                Debug.LogError("WeaponScrollView.UnlockAsync::invalid result of Choicepoup");
             }
-            isClickUnlocked = false;
-            RefreshUnlockCost();
         }
+
 
         private void RefreshUnlockCost() {
             var weaponManager = WeaponManager.Instance;
@@ -103,10 +115,9 @@ namespace UI {
         private void ReleaseItems() {
             var pool = ObjectPooling.Instance;
             foreach (var item in items) {
-                if (item == null) continue;
-
-                item.Release();
-                if (pool != null) pool.TryAbandon(ItemPrefabName, item.gameObject);
+                if (pool != null && item != null && item.gameObject.activeSelf) {
+                    pool.TryAbandon(ItemPrefabName, item.gameObject);
+                }
             }
             items.Clear();
         }
