@@ -45,7 +45,7 @@ public sealed class SwimMotion : MonoBehaviour {
         meshSprite.OverrideGeometry(vertices, triangles);
         spriteRenderer.sprite = meshSprite;
 
-        // Offset pooled fish independently without using the gameplay random sequence.
+        // 게임 난수를 사용하지 않고, 풀링된 물고기마다 헤엄 동작의 시작 시점을 다르게 설정.
         float phase = Mathf.Repeat((GetInstanceID() & 1023) * 0.618034f, 1f) * 2f * Mathf.PI;
         var properties = new MaterialPropertyBlock();
         spriteRenderer.GetPropertyBlock(properties);

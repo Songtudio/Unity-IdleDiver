@@ -7,26 +7,31 @@ using Utility;
 
 namespace Weapon {
     public sealed class AttackManager {
-        private readonly List<FishBase> vortexTargets = new List<FishBase>();   // List 반복 생성 방지를 위해 필드로 저장
-        private readonly Transform projectileRoot;
+        private readonly List<FishBase> vortexTargets = new List<FishBase>();   // 목록을 매번 새로 만들지 않도록 필드에 보관.
         private HarpoonProjectile harpoon;
         private CancellationTokenSource vortexCts;
         private WeaponEffect vortexEffect;
 
         internal StageManager stageManager { get; }
+        internal HarpoonView PlayerHarpoon { private get; set; }
+        internal Transform AttackRoot { get; }
 
-        internal AttackManager(StageManager stageManager, Transform projectileRoot) {
+        internal AttackManager(StageManager stageManager, Transform attackRoot) {
             this.stageManager = stageManager;
-            this.projectileRoot = projectileRoot;
+            AttackRoot = attackRoot;
         }
 
         public bool FireHarpoon(Vector2 origin, Vector2 target, float range, int maxHits, int damage) {
             if (harpoon != null) return false;
 
-            harpoon = ObjectPooling.Instance.Get<HarpoonProjectile>(HarpoonProjectile.PoolKey, projectileRoot);
+            harpoon = ObjectPooling.Instance.Get<HarpoonProjectile>(HarpoonProjectile.PoolKey, AttackRoot);
             if (harpoon == null) return false;
 
-            harpoon.Launch(this, origin, target, range, maxHits, damage);
+            Vector2 direction = (target - origin).normalized;
+            if (direction == Vector2.zero) direction = Vector2.right;
+
+            Vector2 visualOrigin = PlayerHarpoon != null ? PlayerHarpoon.Fire(direction) : origin;
+            harpoon.Launch(this, origin, direction, visualOrigin, range, maxHits, damage);
             return true;
         }
 
@@ -35,13 +40,16 @@ namespace Weapon {
 
             harpoon.ReturnToPool();
             harpoon = null;
+            if (PlayerHarpoon != null) {
+                PlayerHarpoon.Reload();
+            }
         }
 
         public void StartVortex(Vector2 center, WeaponData.Info data, float radius, int damage) {
             if (vortexCts != null || data.tickInterval <= 0 || data.duration < data.tickInterval) return;
 
             vortexCts = new CancellationTokenSource();
-            vortexEffect = WeaponEffect.Play(data.effectPrefabName, center, radius);
+            vortexEffect = WeaponEffect.Play(data.effectPrefabName, center, radius, AttackRoot);
 
             RunVortexAsync(center, data, radius, damage, vortexCts).Forget();
         }

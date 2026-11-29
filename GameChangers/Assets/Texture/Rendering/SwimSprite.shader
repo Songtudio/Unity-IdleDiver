@@ -42,13 +42,13 @@ Shader "GameChangers/Swim Sprite" {
                 float2 offset;
 
                 if (_SwimMotion.w > 0.5) {
-                    // Weight the flippers separately and fade the kick out by the hips.
+                    // 지느러미마다 움직임 강도를 따로 적용하고, 골반에 가까울수록 발차기 움직임을 줄임.
                     float left = smoothstep(0.15, 0.27, location.x) * (1 - smoothstep(0.42, 0.51, location.x));
                     float right = smoothstep(0.45, 0.56, location.x) * (1 - smoothstep(0.75, 0.84, location.x));
                     float feet = 1 - smoothstep(0.12, 0.30, location.y);
                     offset = float2(sin(phase), 0.48 * sin(phase + 0.6)) * (left - right) * feet;
                 } else {
-                    // The head leads while the wave travels toward the tail.
+                    // 머리가 먼저 움직이고, 물결이 꼬리 쪽으로 이어짐.
                     float tail = 1 - smoothstep(0.10, 0.75, location.x);
                     float wave = phase + location.x * 5;
                     offset = float2(0.18 * cos(2 * wave), sin(wave)) * tail;

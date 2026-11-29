@@ -2,6 +2,7 @@ using System;
 using Map;
 using Player;
 using UnityEngine;
+using Weapon;
 
 public class PlayerFSM : MonoBehaviour {
     public enum State {
@@ -11,6 +12,8 @@ public class PlayerFSM : MonoBehaviour {
     }
 
     public static event Action BreatheCompleted;
+
+    [SerializeField] private HarpoonView harpoonView;
 
     private StageManager stageManager;
     private FishBase targetFish;
@@ -54,6 +57,7 @@ public class PlayerFSM : MonoBehaviour {
 
     public void Initialize(StageManager stageManager) {
         this.stageManager = stageManager;
+        stageManager.attackManager.PlayerHarpoon = harpoonView;
         ReleaseFish();
         PlayerStatus.Instance.Initialize();
         curState = State.Move;

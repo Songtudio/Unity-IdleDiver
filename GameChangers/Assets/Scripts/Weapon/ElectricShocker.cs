@@ -11,7 +11,7 @@ public class ElectricShocker : WeaponBase {
         float radius = AttackRadius;
 
         stage.DamageFishInRange(playerPosition, radius, AttackDamage, data.duration);
-        WeaponEffect.Play(data.effectPrefabName, playerPosition, radius);
+        WeaponEffect.Play(data.effectPrefabName, playerPosition, radius, stage.attackManager.AttackRoot);
         return true;
     }
 }

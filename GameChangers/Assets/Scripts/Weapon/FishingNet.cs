@@ -11,7 +11,7 @@ public class FishingNet : WeaponBase {
         float radius = AttackRadius;
 
         stage.DamageFishInRange(targetPosition, radius, AttackDamage);
-        WeaponEffect.Play(data.effectPrefabName, targetPosition, radius);
+        WeaponEffect.Play(data.effectPrefabName, targetPosition, radius, stage.attackManager.AttackRoot);
         return true;
     }
 }

@@ -134,7 +134,13 @@ namespace Map {
         }
 
         public void DamageFish(FishBase fish, int damage) {
+            int previousHealth = fish.Health;
+
             fish.TakeDamage(damage);
+            if (fish.Health < previousHealth) {
+                FishHitEffect.Play(fish.HitCollider.bounds.center, mapRoot);
+            }
+
             if (fish.Health <= 0) {
                 CatchFish(fish);
             }
@@ -195,6 +201,9 @@ namespace Map {
             if (fish == null || fish.Health > 0 || !stageFish.Remove(fish, out var species)) return;
 
             SaveManager.Instance.Coins += fish.Reward;
+            if (fish.Reward > 0) {
+                FishCoinEffect.Play(fish.HitCollider.bounds.center, fish.Reward, mapRoot);
+            }
 
             ObjectPooling.Instance.TryAbandon(FishInfo.GetPrefabName(species), fish.gameObject);
             OnChanged?.Invoke();

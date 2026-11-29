@@ -1,29 +1,29 @@
+using Common;
 using DG.Tweening;
 using UnityEngine;
 using Utility;
 
 namespace Weapon {
     [RequireComponent(typeof(SpriteRenderer))]
-    public sealed class WeaponEffect : MonoBehaviour {
+    public sealed class WeaponEffect : CommonPooledEffect {
         [SerializeField] private float duration = .45f;
         [SerializeField] private float rotationSpeed;
 
         private SpriteRenderer spriteRenderer;
         private Color color;
-        private string poolKey;
 
         private void Awake() {
             spriteRenderer = GetComponent<SpriteRenderer>();
             color = spriteRenderer.color;
         }
 
-        public static WeaponEffect Play(string prefabName, Vector2 center, float radius) {
+        public static WeaponEffect Play(string prefabName, Vector2 center, float radius, Transform parent) {
             if (string.IsNullOrEmpty(prefabName)) return null;
 
-            var effect = ObjectPooling.Instance.Get<WeaponEffect>(prefabName);
+            var effect = ObjectPooling.Instance.Get<WeaponEffect>(prefabName, parent);
             if (effect == null) return null;
 
-            effect.poolKey = prefabName;
+            effect.BeginEffect(prefabName);
             effect.transform.SetPositionAndRotation(center, Quaternion.identity);
             float scale = radius * 2f / effect.spriteRenderer.sprite.bounds.size.x;
             effect.transform.localScale = new Vector3(scale, scale, 1f);
@@ -44,13 +44,9 @@ namespace Weapon {
             }
         }
 
-        private void OnDisable() {
+        protected override void OnDisable() {
             DOTween.Kill(this);
-        }
-
-        public void ReturnToPool() {
-            var pool = ObjectPooling.Instance;
-            if (pool != null) pool.TryAbandon(poolKey, gameObject);
+            base.OnDisable();
         }
     }
 }
