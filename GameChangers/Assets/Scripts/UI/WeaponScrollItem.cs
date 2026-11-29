@@ -14,7 +14,6 @@ namespace UI {
         [SerializeField] private TMP_Text level;
         [SerializeField] private Button upgradeBtn;
         [SerializeField] private TMP_Text cost;
-        [SerializeField] private ProgressBar progressBar;
 
         public WeaponBase Weapon { get; private set; }
         private UnityAction upgradeAction;
@@ -33,7 +32,6 @@ namespace UI {
 
         private void InitializeInternal(UnityAction upgrade) {
             transform.localScale = Vector3.one;
-            progressBar.Initialize();
 
             upgradeAction = upgrade;
             upgradeBtn.onClick.AddListener(upgradeAction);
