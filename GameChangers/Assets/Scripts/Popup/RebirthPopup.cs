@@ -19,9 +19,11 @@ namespace Popup {
         private CountTextTweener pearlCounter;
         private StageManager stage;
         private bool isRebirthing;
+        private bool forceRebirth;
 
         public override void SetData(Param param, int sortingOrder) {
             base.SetData(param, sortingOrder);
+            forceRebirth = GameManager.Instance.CurrentStageManager.IsAllCleared;
             for (int i = 0; i < (int)RebirthUpgrade.Count; i++) {
                 var item = ObjectPooling.Instance.Get<RebirthUpgradeItem>(nameof(RebirthUpgradeItem), upgradeScroll.content);
                 if (item == null) continue;
@@ -94,10 +96,10 @@ namespace Popup {
             okButton.gameObject.SetActive(reward > 0);
             okButton.interactable = !isRebirthing;
 
-            // 모든 스테이지를 클리어한 경우 환생을 유도하는 문구를 보여주고, 팝업을 닫을 수 없게 함.
-            bool isAllCleared = GameManager.Instance.CurrentStageManager.IsAllCleared;
-            notice.SetActive(isAllCleared);
-            quitButton.gameObject.SetActive(!isAllCleared);
+            // 올클리어 상태에서 열린 팝업에 안내를 표시하고 닫기 버튼을 숨김.
+            bool showForcedNotice = forceRebirth && GameManager.Instance.CurrentStageManager.IsAllCleared;
+            notice.SetActive(showForcedNotice);
+            quitButton.gameObject.SetActive(!showForcedNotice);
             quitButton.interactable = !isRebirthing;
 
             foreach (var item in items) {

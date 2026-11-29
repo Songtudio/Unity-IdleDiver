@@ -14,6 +14,7 @@ namespace UI {
         private readonly DOSetter<long> setter;
         private Tween tween;
         private long shown;
+        private long target;
         private bool hasValue;
 
         public CountTextTweener(TMP_Text text, Func<long, string> format) {
@@ -27,7 +28,11 @@ namespace UI {
         }
 
         public void Set(long value) {
-            if (!hasValue || value <= shown) {
+            if (hasValue && value == target) return;
+
+            bool isIncrease = hasValue && value > target;
+            target = value;
+            if (!isIncrease) {
                 Show(value);
                 return;
             }

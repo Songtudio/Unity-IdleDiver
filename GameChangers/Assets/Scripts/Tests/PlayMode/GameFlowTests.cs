@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using Cysharp.Threading.Tasks;
+using Map;
 using NUnit.Framework;
 using Player;
 using Popup;
@@ -87,6 +89,75 @@ namespace GameChangers.Tests.PlayMode {
         });
 
 
+        [UnityTest]
+        public IEnumerator FinalClearWaitsForSettingsToClose() => UniTask.ToCoroutine(async () => {
+            await BootGame(StageManager.MaxStage);
+            GameObject.Find("Settings").GetComponent<Button>().onClick.Invoke();
+            var settings = Object.FindFirstObjectByType<SettingPopup>();
+            Assert.That(settings, Is.Not.Null);
+
+            ClearCurrentStage();
+            Assert.That(Object.FindFirstObjectByType<RebirthPopup>(), Is.Null);
+
+            await UniTask.NextFrame();
+            FindPopupButton(settings, "CloseButton").onClick.Invoke();
+            await WaitForForcedRebirth();
+        });
+
+        [UnityTest]
+        public IEnumerator FinalClearWaitsForManualRebirthPopupToClose() => UniTask.ToCoroutine(async () => {
+            await BootGame(StageManager.MaxStage);
+            GameObject.Find("Rebirth").GetComponent<Button>().onClick.Invoke();
+            var manual = Object.FindFirstObjectByType<RebirthPopup>();
+            Assert.That(manual, Is.Not.Null);
+
+            ClearCurrentStage();
+            Assert.That(Object.FindFirstObjectByType<RebirthPopup>(), Is.SameAs(manual));
+
+            await UniTask.NextFrame();
+            var close = FindPopupButton(manual, "CloseButton");
+            Assert.That(close.gameObject.activeInHierarchy, Is.True);
+            close.onClick.Invoke();
+            await WaitForForcedRebirth();
+        });
+
+        [UnityTest]
+        public IEnumerator PendingRebirthDoesNotOpenAfterMainIsDisabled() => UniTask.ToCoroutine(async () => {
+            await BootGame(StageManager.MaxStage);
+            GameObject.Find("Settings").GetComponent<Button>().onClick.Invoke();
+            ClearCurrentStage();
+
+            PopupManager.Instance.CloseTop();
+            Object.FindFirstObjectByType<global::Scene.MainSceneHandler>().enabled = false;
+            await UniTask.NextFrame();
+            await UniTask.NextFrame();
+            Assert.That(Object.FindFirstObjectByType<RebirthPopup>(), Is.Null);
+        });
+
+
+        private static void ClearCurrentStage() {
+            var stage = GameManager.Instance.CurrentStageManager;
+            foreach (var fish in Object.FindObjectsByType<FishBase>(FindObjectsSortMode.None)) {
+                stage.DamageFish(fish, fish.Health);
+            }
+            Assert.That(stage.IsAllCleared, Is.True);
+        }
+
+        private static async UniTask WaitForForcedRebirth() {
+            await UniTask.WaitUntil(static () => Object.FindFirstObjectByType<RebirthPopup>() != null)
+                .Timeout(TimeSpan.FromSeconds(4));
+
+            var popups = Object.FindObjectsByType<RebirthPopup>(FindObjectsSortMode.None);
+            Assert.That(popups.Length, Is.EqualTo(1));
+            var close = FindPopupButton(popups[0], "CloseButton");
+            Assert.That(close.gameObject.activeSelf, Is.False);
+        }
+
+        private static Button FindPopupButton(PopupHandler popup, string buttonName) {
+            return popup.GetComponentsInChildren<Button>(true).Single(button => button.name == buttonName);
+        }
+
+
         [UnityTearDown]
         public IEnumerator UnloadGame() => UniTask.ToCoroutine(async () => {
             if (testFile == null) return;
@@ -117,7 +188,7 @@ namespace GameChangers.Tests.PlayMode {
             }
         });
 
-        private async UniTask BootGame() {
+        private async UniTask BootGame(int stageNumber = 4) {
             Assert.That(GameManager.Instance == null && ObjectPooling.Instance == null, Is.True);
             Assert.That(SavePath, Is.Not.Null);
             testScene = SceneManager.GetActiveScene();
@@ -126,8 +197,8 @@ namespace GameChangers.Tests.PlayMode {
             prevPath = SavePath.GetValue(saves);
             SavePath.SetValue(saves, testFile);
             var fixture = new PlayerSaveData {
-                currentStage = 4,
-                highestClearedStage = 3,
+                currentStage = stageNumber,
+                highestClearedStage = stageNumber - 1,
                 fishLeft = new[] { 2, 1, 0 },
                 coins = 250,
                 rebirth = new RebirthSaveData { coins = 4 }
