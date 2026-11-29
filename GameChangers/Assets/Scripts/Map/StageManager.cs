@@ -211,7 +211,7 @@ namespace Map {
             if (fish == null || fish.Health > 0 || !stageFish.Remove(fish, out var species)) return;
 
             SaveManager.Instance.Coins += fish.Reward;
-            TimedHapticHelper.PlayPreset(HapticPatterns.PresetType.MediumImpact);
+            TimedHapticHelper.PlayPreset(HapticPatterns.PresetType.SoftImpact);
             if (fish.Reward > 0) {
                 FishCoinEffect.Play(fish.HitCollider.bounds.center, fish.Reward, mapRoot);
             }
