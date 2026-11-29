@@ -2,7 +2,7 @@
 1. 설치된 `Unity Plugin`, `Unity CLI`, `Unity Pipeline package`를 활용한다.
 2. import한 모듈들을 적극적으로 활용한다. 이는 프로젝트 내의 구현 규격을 통일시키고 재사용하여 빠르고 안정적인 개발을 하기 위함이다.
     - `com.cysharp.unitask` : 코루틴 사용을 금지하고 async/await, `UniTask`를 사용한다. 이외의 Unity 비동기 API들도 Unitask로 변환하여 프로젝트 내의 비동기 도구를 통일한다. 비동기 작업은 객체 및 시스템의 생명주기를 고려하여 `CancellationToken`을 관리한다.
-    - `com.song.unity-popup` : 게임 플레이 도중 특정 이벤트가 발생했거나 유저가 UI를 터치해서 특정 창이 노출되는 것을 '팝업' 이라고 한다. 이러한 기능을 구현 시, `PopupManager`와 `PopupHandler`를 사용한다.
+    - `com.song.unity-popup` : 게임 플레이 도중 특정 이벤트가 발생했거나 유저가 UI를 터치해서 특정 창이 노출되는 것을 '팝업' 이라고 한다. 이러한 기능을 구현 시, `PopupManager`와 `PopupHandler`를 사용한다. 팝업 프리팹은 `Packages/com.song.unity-popup/Runtime/Resources` 경로에 있는 팝업들을 variant하여 생성한다.
     - `com.song.unity-resources` : 오브젝트를 생성, 파괴를 반복하는 경우 `ObjectPooling`을 활용한다. 스프라이트를 동적으로 불러오는 경우도 `SpriteCacheHelper`를 활용한다. 오브젝트 풀링을 사용하는 객체는 반환 및 재사용 시 내부 상태와 이벤트 구독을 적절히 초기화한다.
     - `com.song.unity-utilities` : 유틸리티 모음으로 필요한 도구가 있을 경우 참조한다.
     - `com.unity.addressables` : 빌드에 포함된 정적 파일을 로드하는 경우 `Addressables.LoadAssetAsync`로 통일한다. Handle의 소유권과 생명주기를 명확히 관리하며, 에셋의 사용이 종료된 시점에 Release한다. 실패 및 취소 상황에서도 Handle이 누락되거나 중복 해제되지 않도록 한다.

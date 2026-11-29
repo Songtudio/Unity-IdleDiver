@@ -1,3 +1,4 @@
+using System;
 using Cysharp.Threading.Tasks;
 using UI;
 using UnityEngine;
@@ -14,9 +15,15 @@ namespace Scene {
         private void Awake() {
             Application.targetFrameRate = 60;
 
-            UniTaskScheduler.UnobservedTaskException += exception => {
-                Debug.LogError(exception.ToString());
-            };
+            UniTaskScheduler.UnobservedTaskException += OnTaskException;
+        }
+
+        private void OnDestroy() {
+            UniTaskScheduler.UnobservedTaskException -= OnTaskException;
+        }
+
+        private static void OnTaskException(Exception exception) {
+            Debug.LogError(exception.ToString());
         }
 
         private void Start() {

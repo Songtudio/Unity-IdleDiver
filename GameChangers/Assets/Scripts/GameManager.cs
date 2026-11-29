@@ -1,6 +1,8 @@
 using Cysharp.Threading.Tasks;
 using Map;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using Utility;
 
 public class GameManager : SingletonMonoBehaviour<GameManager> {
     [SerializeField] private StageManager stageManager;
@@ -10,6 +12,7 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     private Vector3 playerSpawnPosition;
     private bool isChangingStage;
     private bool isInitialized;
+    private bool isResetting;
 
     private void Start() {
         PlayerFSM.BreatheCompleted += OnBreatheCompleted;
@@ -69,7 +72,7 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     }
 
     private void OnBreatheCompleted() {
-        if (stageManager.isCleared && stageManager.StageNumber < StageManager.MaxStage && !isChangingStage) {
+        if (stageManager.isCleared && stageManager.StageNumber < StageManager.MaxStage && !isChangingStage && !isResetting) {
             MoveToNextStageAsync().Forget();
         }
     }
@@ -91,7 +94,7 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
     }
 
     internal async UniTask<bool> TryRestartRunAsync() {
-        if (RebirthManager.Instance.PendingReward == 0 || isChangingStage) return false;
+        if (RebirthManager.Instance.PendingReward == 0 || isChangingStage || isResetting) return false;
 
         isChangingStage = true;
         try {
@@ -107,5 +110,31 @@ public class GameManager : SingletonMonoBehaviour<GameManager> {
         } finally {
             isChangingStage = false;
         }
+    }
+
+    internal async UniTask ResetDataAsync() {
+        if (!isInitialized || isResetting) return;
+
+        isResetting = true;
+        try {
+            if (isChangingStage) {
+                await UniTask.WaitUntil(() => !isChangingStage, cancellationToken: destroyCancellationToken);
+            }
+            SaveManager.Instance.ResetData();
+        } catch {
+            isResetting = false;
+            throw;
+        }
+
+        isInitialized = false;
+        playerFsm.enabled = false;
+        stageManager.Release();
+
+        ObjectPooling.Instance.ClearAll();
+        Destroy(ObjectPooling.Instance.gameObject);
+        Destroy(gameObject);
+
+        await UniTask.NextFrame();
+        await SceneManager.LoadSceneAsync("Splash").ToUniTask();
     }
 }

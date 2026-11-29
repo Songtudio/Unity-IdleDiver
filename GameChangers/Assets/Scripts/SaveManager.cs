@@ -42,6 +42,10 @@ public class SaveManager {
         Write(SaveData);
     }
 
+    internal void ResetData() {
+        Write(new PlayerSaveData { currentStage = 1 });
+    }
+
     public void ResetRun(int reward) {
         var newRun = new PlayerSaveData {
             currentStage = 1,
