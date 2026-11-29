@@ -8,6 +8,8 @@ namespace Map {
         public static MapLoader Instance { get; } = new MapLoader();
         
         public MapInfo CurMap { get; private set; }
+        
+        private MapLoader() { }
 
         public async UniTask LoadMapAsync(int stageNumber) {
             var handle = Addressables.LoadAssetAsync<MapInfo>($"Assets/ScriptableObjects/Map_{stageNumber}.asset");

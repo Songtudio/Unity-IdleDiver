@@ -22,6 +22,8 @@ namespace Player {
             (OxygenTankLevel - 1f) / (MaxOxygenTankLevel - 1));
         public float MoveSpeed { get; set; } = 5f;
         public float AttackReach { get; set; } = 2f;
+        
+        private PlayerStatus() { }
 
         public void Initialize() {
             Oxygen = MaxOxygen;

@@ -8,6 +8,8 @@ public class SaveManager {
     public static SaveManager Instance { get; } = new SaveManager();
     public event Action CoinsChanged;
 
+    private SaveManager() { }
+
     public PlayerSaveData SaveData { get; private set; } = new PlayerSaveData {
         currentStage = 1
     };

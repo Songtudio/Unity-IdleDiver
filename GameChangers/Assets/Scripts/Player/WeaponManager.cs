@@ -16,6 +16,8 @@ public class WeaponManager {
     public bool CanUnlock => Equipments.Count < UnlockData.unlocks.Length;
     public long UnlockCost => CanUnlock ? UnlockData.unlocks[Equipments.Count].cost : 0;
 
+    private WeaponManager() { }
+
     public void Initialize() {
         WeaponData = Resources.Load<WeaponData>("WeaponData");
         UnlockData = Resources.Load<UnlockData>("UnlockData");
