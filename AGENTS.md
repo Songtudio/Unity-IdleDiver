@@ -6,6 +6,7 @@
     - `com.song.unity-resources` : 오브젝트를 생성, 파괴를 반복하는 경우 `ObjectPooling`을 활용한다. 스프라이트를 동적으로 불러오는 경우도 `SpriteCacheHelper`를 활용한다. 오브젝트 풀링을 사용하는 객체는 반환 및 재사용 시 내부 상태와 이벤트 구독을 적절히 초기화한다.
     - `com.song.unity-utilities` : 유틸리티 모음으로 필요한 도구가 있을 경우 참조한다.
     - `com.unity.addressables` : 빌드에 포함된 정적 파일을 로드하는 경우 `Addressables.LoadAssetAsync`로 통일한다. Handle의 소유권과 생명주기를 명확히 관리하며, 에셋의 사용이 종료된 시점에 Release한다. 실패 및 취소 상황에서도 Handle이 누락되거나 중복 해제되지 않도록 한다.
+	- `DOTween` : UI나 오브젝트의 애니메이션을 구현할 때 활용한다.
 3. 명시적으로 구현을 요청한 부분 외에 추가적으로 스스로 판단하여 구현하는 것은 절대 금지한다. 
 4. 수정 이후 변경 사항, 잠재적 문제점, 검증 결과를 정리하여 알려준다.
 
@@ -51,9 +52,10 @@ private PlayerStatus() { }
 <br/>
 
 # 폴더 규칙
-1. 폴더 대분류 규칙은 아래와 같다.
-    - Scriptable Objects -> `Assets/Scriptable Objects`
+1. 생성된 파일들에 대한 폴더 대분류 규칙은 아래와 같다. (유니티 기본 파일이나 외부 플러그인은 해당 규칙에서 제외한다. ex. UniversalRenderPipelineGlobalSettings, DOTweenSettings)
+    - 스크립터블 오브젝트 -> `Assets/Scriptable Objects`
     - 이미지, 스프라이트 -> `Assets/Texture`
     - 프리팹은 -> `Assets/Prefab`
+	- 스크립트 -> `Assets/Scripts`
 2. 대분류 경로 안에서 필요한 경우 세부 분류 기준으로 추가 폴더를 만든다.
 3. `Resources` 폴더도 위의 대분류나 세부 분류 경로 안에서 생성한다.

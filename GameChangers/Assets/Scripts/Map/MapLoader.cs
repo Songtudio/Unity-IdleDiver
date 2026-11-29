@@ -12,7 +12,7 @@ namespace Map {
         private MapLoader() { }
 
         public async UniTask LoadMapAsync(int stageNumber) {
-            var handle = Addressables.LoadAssetAsync<MapInfo>($"Assets/ScriptableObjects/Map_{stageNumber}.asset");
+            var handle = Addressables.LoadAssetAsync<MapInfo>($"Assets/Scriptable Objects/Map_{stageNumber}.asset");
             var res = await handle.ToUniTask();
 
             if (handle.Status == AsyncOperationStatus.Succeeded) {

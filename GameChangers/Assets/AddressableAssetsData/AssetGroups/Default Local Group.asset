@@ -16,27 +16,27 @@ MonoBehaviour:
   m_GUID: c25b9758965ae2746828e1075b9c6f09
   m_SerializeEntries:
   - m_GUID: 08eb9e5639a359b4cbf31aea2466f0da
-    m_Address: Assets/ScriptableObjects/Map_3.asset
+    m_Address: Assets/Scriptable Objects/Map_3.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7786e9453baf9d840bcfcf092d7c867c
-    m_Address: Assets/ScriptableObjects/Map_2.asset
+    m_Address: Assets/Scriptable Objects/Map_2.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7a51b785a6b816a4ba1d8824f8f40e8c
-    m_Address: Assets/ScriptableObjects/Map_1.asset
+    m_Address: Assets/Scriptable Objects/Map_1.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9e69cf8ae4b44ae4dab3f5eb9193c813
-    m_Address: Assets/ScriptableObjects/Map_4.asset
+    m_Address: Assets/Scriptable Objects/Map_4.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d7f3644792855f848aed62f245752d7a
-    m_Address: Assets/ScriptableObjects/Map_5.asset
+    m_Address: Assets/Scriptable Objects/Map_5.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
