@@ -1,0 +1,14 @@
+{
+    "name": "GameChangers.EditMode.Tests",
+    "references": [
+        "GameChangers.Runtime",
+        "UniTask"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false
+}
