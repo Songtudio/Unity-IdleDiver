@@ -12,7 +12,7 @@
 
 ## 📦 빌드 및 소개서 다운로드 링크
 
-https://docs.google.com/forms/d/e/1FAIpQLSdw0N858RoaQIG9BvxaGMgbcUzVATRZMfwOGEMMlGySXzrSqw/viewform
+https://drive.google.com/drive/folders/1XvUUIwKj8i-m8PMkHQzGuUjZxiDZEOiv?usp=sharing
 
 
 <br/>
