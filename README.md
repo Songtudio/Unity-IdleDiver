@@ -1,9 +1,3 @@
-# GameChangers
-
-> 스파르타게임즈 게임체인저스 1기 과제입니다. <br>
-> 송광식 - 클라이언트 개발자 <br>
-<br/>
-
 <img width="340" height="605" alt="1" src="https://github.com/user-attachments/assets/23bd3197-bdf7-4586-a96c-c202255436a3" /> <img width="340" height="603" alt="2" src="https://github.com/user-attachments/assets/ff130ebd-39e1-4bcd-8bf9-095d91cd53f9" /> 
 
 <br/>
