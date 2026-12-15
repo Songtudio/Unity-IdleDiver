@@ -50,14 +50,6 @@ Unity로 제작한 세로형 2D 수중 탐험 방치형 게임. 물고기를 자
 
 <br/>
 
-## ▶️ 프로젝트 실행
-
-1. Unity Hub에서 **Unity 6000.3.15f1**로 `IdleDiver/` 폴더 열기. 최초 실행 시 Git 설치 및 인터넷 연결 필요.
-2. 패키지 임포트 후 `Assets/Scenes/Splash.unity`를 열고 Play. 초기화 완료 후 `Main` 씬으로 자동 전환.
-3. **Window → General → Test Runner**에서 Edit Mode 및 Play Mode 테스트 실행.
-
-<br/>
-
 ## 📁 프로젝트 구조
 
 ```text
