@@ -1,0 +1,16 @@
+{
+    "name": "IdleDiver.Runtime",
+    "references": [
+        "DOTween.Modules",
+        "Lofelt.NiceVibrations",
+        "Song.Unity.Resources",
+        "Song.Unity.Utilities",
+        "Song.UnityPopup",
+        "UniTask",
+        "Unity.Addressables",
+        "Unity.InputSystem",
+        "Unity.ResourceManager",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ]
+}
