@@ -1,6 +1,9 @@
 # IdleDiver
 
-<img src="IdleDiver/Assets/Texture/UI/IdleDiverLogo.png" alt="IdleDiver 로고" width="440" />
+<img width="288" height="515" alt="스크린샷 2026-12-15 오후 3 59 03" src="https://github.com/user-attachments/assets/9d72cef0-8ff1-41b2-a3f1-c3897b0edc3a" />
+<img width="289" height="511" alt="스크린샷 2026-12-15 오후 3 58 54" src="https://github.com/user-attachments/assets/7272fb9e-d33c-4bd7-a732-7f5200220c7e" />
+
+
 
 **IdleDiver**는 Unity로 만든 세로형 2D 수중 탐험 방치형 게임이에요. 잠수부가 움직이는 물고기를 추적해 자동으로 포획하고, 플레이어는 획득한 재화로 장비를 강화하거나 새 무기를 선택해 다음 스테이지를 공략해요. 5개 스테이지, 물고기 3종, 무기 4종, 영구 강화 6종을 구현했어요.
 
